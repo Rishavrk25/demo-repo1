@@ -116,6 +116,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   // Floating shapes for background animation
   const [shapes, setShapes] = useState([]);
@@ -159,6 +160,7 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiError("");
+    setSuccessMessage("");
 
     if (!validateForm()) return;
 
@@ -194,8 +196,22 @@ export default function LoginPage() {
       setUser(data.user);
       setIsLoggedIn(true);
 
-      // Redirect to home
-      setTimeout(() => navigate("/"), 500);
+      // If signup, toggle to login mode. If login, redirect to home
+      if (!isLogin) {
+        // After signup, toggle to login form
+        setIsLogin(true);
+        setApiError("");
+        setErrors({});
+        setName("");
+        setEmail("");
+        setPassword("");
+        setIsLoading(false);
+        setSuccessMessage("Account created successfully. Please log in.");
+      } else {
+        setSuccessMessage("Logged in successfully.");
+        // After login, redirect to home
+        setTimeout(() => navigate("/"), 500);
+      }
     } catch (error) {
       console.error("Auth error:", error);
       setApiError("Network error. Please try again.");
@@ -210,6 +226,7 @@ export default function LoginPage() {
     setName("");
     setEmail("");
     setPassword("");
+    setSuccessMessage("");
   };
 
   return (
@@ -255,6 +272,11 @@ export default function LoginPage() {
         {apiError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-sm text-red-700">{apiError}</p>
+          </div>
+        )}
+        {successMessage && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-sm text-green-700">{successMessage}</p>
           </div>
         )}
 
