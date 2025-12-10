@@ -3,10 +3,12 @@ import Icons from "../data/Icons";
 
 const Checkout = ({ cart, clearCart }) => {
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
+  const [orderId, setOrderId] = useState(null);
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
   const handlePlaceOrder = (e) => {
     e.preventDefault();
+    setOrderId(Math.floor(Math.random() * 10000));
     setIsOrderPlaced(true);
     // Simulate API call and clear cart after a delay
     setTimeout(() => {
@@ -25,7 +27,7 @@ const Checkout = ({ cart, clearCart }) => {
           <p className="text-lg text-pink-600 font-medium mb-4">Your order has been placed successfully.</p>
           <p className="text-gray-500 mb-8">
             Thank you for choosing us for your Laddu Gopal's seva. We are preparing your order with love and devotion.
-            <br/><span className="text-sm mt-2 block">Order ID: #KG{Math.floor(Math.random() * 10000)}</span>
+            <br/><span className="text-sm mt-2 block">Order ID: #KG{orderId}</span>
           </p>
           <button 
             className="px-8 py-3 bg-pink-600 text-white rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 transition-all transform hover:scale-105"

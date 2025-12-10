@@ -1,6 +1,8 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import Icons from "../data/Icons";
 const Footer = () => {
+  const navigate = useNavigate();
   return (
     <footer className="bg-gray-900 text-white pt-16 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,10 +26,10 @@ const Footer = () => {
             <div className="animate-fadeInUp delay-200">
               <h3 className="font-serif text-lg mb-6 text-orange-400">Shop</h3>
               <ul className="space-y-3 text-sm text-gray-400">
-                <li><button onClick={() => { setView('shop'); setActiveCategory('Festive') }} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Festive Collection</button></li>
-                <li><button onClick={() => { setView('shop'); setActiveCategory('Daily') }} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Daily Wear</button></li>
-                <li><button onClick={() => { setView('shop'); setActiveCategory('Winter') }} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Winter Sets</button></li>
-                <li><button onClick={() => { setView('shop'); setActiveCategory('All') }} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Accessories</button></li>
+                <li><button onClick={() => navigate('/shop')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Festive Collection</button></li>
+                <li><button onClick={() => navigate('/shop')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Daily Wear</button></li>
+                <li><button onClick={() => navigate('/shop')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Winter Sets</button></li>
+                <li><button onClick={() => navigate('/shop')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Accessories</button></li>
               </ul>
             </div>
 
@@ -35,9 +37,9 @@ const Footer = () => {
               <h3 className="font-serif text-lg mb-6 text-orange-400">Help</h3>
               <ul className="space-y-3 text-sm text-gray-400">
                 <li><a href="#" className="hover:text-white transition-colors hover:translate-x-2 inline-block">Shipping Policy</a></li>
-                <li><button onClick={() => setView('contact')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Returns & Exchanges</button></li>
+                <li><button onClick={() => navigate('/contact')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Returns & Exchanges</button></li>
                 <li><a href="#" className="hover:text-white transition-colors hover:translate-x-2 inline-block">Size Guide</a></li>
-                <li><button onClick={() => setView('contact')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Track Order</button></li>
+                <li><button onClick={() => navigate('/contact')} className="hover:text-white transition-colors hover:translate-x-2 inline-block">Track Order</button></li>
               </ul>
             </div>
 

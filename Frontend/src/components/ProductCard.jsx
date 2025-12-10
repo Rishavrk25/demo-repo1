@@ -1,8 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Icons from "../data/Icons";
-import ProductDetails from "../pages/ProductDetails";
-
-const ProductCard = ({ product, addToCart }) => {
+const ProductCard = ({ product }) => {
   const navigate = useNavigate();
   return (
   <div className="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 ease-out overflow-hidden border border-orange-50 flex flex-col h-full transform hover:-translate-y-2">

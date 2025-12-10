@@ -1,13 +1,13 @@
-import React, { use } from 'react'
+import React from 'react'
 import Icons from "../data/Icons";
 import PRODUCTS from "../data/Products";
 import TESTIMONIALS from "../data/Testimonials";
-import ProductCard from "../Components/ProductCard";
+import ProductCard from "../components/ProductCard";
 import HERO_IMAGES from '../data/HeroImages';
 import { useNavigate } from 'react-router-dom';
 
 
-const Home = ({ addToCart, setView, heroIndex }) => {
+const Home = ({ heroIndex }) => {
 
   const navigate = useNavigate();
 
@@ -87,7 +87,7 @@ const Home = ({ addToCart, setView, heroIndex }) => {
                     <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Devotee Favorites</h2>
                     <p className="text-gray-500">Most loved designs for your deity</p>
                   </div>
-                  <button onClick={() => setView('shop')} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
+                  <button onClick={() => navigate('/shop')} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
                     View All <Icons.ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -95,13 +95,13 @@ const Home = ({ addToCart, setView, heroIndex }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {PRODUCTS.slice(0, 4).map((product, i) => (
                     <div key={product.id} className="animate-fadeInUp" style={{ animationDelay: `${i * 100}ms` }}>
-                      <ProductCard product={product} addToCart={addToCart} />
+                      <ProductCard product={product} />
                     </div>
                   ))}
                 </div>
 
                 <div className="mt-10 text-center md:hidden">
-                  <button onClick={() => setView('shop')} className="px-6 py-3 border border-pink-200 text-pink-600 rounded-lg font-medium">View All Products</button>
+                  <button onClick={() => navigate('/shop')} className="px-6 py-3 border border-pink-200 text-pink-600 rounded-lg font-medium">View All Products</button>
                 </div>
               </div>
             </section>

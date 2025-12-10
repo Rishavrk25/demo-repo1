@@ -13,6 +13,7 @@ import Footer from "./components/Footer";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ProductDetails from "./pages/ProductDetails";
 import { UserProvider } from "./context/UserContext";
+import LoginPage from "./pages/LoginPage";
 
 // --- Main App Component ---
 
@@ -26,7 +27,9 @@ export default function App() {
   const [heroIndex, setHeroIndex] = useState(0);
 
   const addToCart = (product) => {
-    const uniqueId = `${product.id}-${product.selectedColor || 'default'}-${product.selectedSize || 'default'}`;
+    const uniqueId = `${product.id}-${product.selectedColor || "default"}-${
+      product.selectedSize || "default"
+    }`;
     const cartItem = { ...product, cartItemId: uniqueId };
 
     setCart((prev) => {
@@ -42,7 +45,6 @@ export default function App() {
     });
     setIsCartOpen(true);
   };
-
 
   const updateQuantity = (cartItemId, delta) => {
     setCart((prev) =>
@@ -121,15 +123,6 @@ export default function App() {
       `}</style>
 
           {/* Navigation */}
-          <Navbar
-            view={view}
-            setView={setView}
-            isCartOpen={isCartOpen}
-            setIsCartOpen={setIsCartOpen}
-            totalItems={totalItems}
-            isMobileMenuOpen={isMobileMenuOpen}
-            setIsMobileMenuOpen={setIsMobileMenuOpen}
-          />
 
           <CartDrawer
             isOpen={isCartOpen}
@@ -146,50 +139,128 @@ export default function App() {
               <Route
                 path="/"
                 element={
-                  <Home
-                    addToCart={addToCart}
-                    setView={setView}
-                    heroIndex={heroIndex}
-                  />
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <Home heroIndex={heroIndex} />
+                    <Footer />
+                  </>
                 }
               />
               <Route
                 path="/shop"
                 element={
-                  <Shop
-                    activeCategory={activeCategory}
-                    setActiveCategory={setActiveCategory}
-                    addToCart={addToCart}
-                    filteredProducts={filteredProducts}
-                    activeMainCategory={activeMainCategory}
-                    setActiveMainCategory={setActiveMainCategory}
-                  />
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <Shop
+                      activeCategory={activeCategory}
+                      setActiveCategory={setActiveCategory}
+                      filteredProducts={filteredProducts}
+                      activeMainCategory={activeMainCategory}
+                      setActiveMainCategory={setActiveMainCategory}
+                    />
+                    <Footer />
+                  </>
                 }
               />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
+              <Route
+                path="/about"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <About />
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
+                path="/contact"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <Contact />
+                    <Footer />
+                  </>
+                }
+              />
               <Route
                 path="/product/:id"
                 element={
-                  <ProductDetails
-                    onAddToCart={addToCart}
-                    onNavigate={setView}
-                    isCartOpen={isCartOpen}
-                    setIsCartOpen={setIsCartOpen}
-                    totalItems={totalItems}
-                    isMobileMenuOpen={isMobileMenuOpen}
-                    setIsMobileMenuOpen={setIsMobileMenuOpen}
-                  />
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <ProductDetails
+                      onAddToCart={addToCart}
+                      onNavigate={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <Footer />
+                  </>
                 }
               />
               <Route
                 path="/checkout"
-                element={<Checkout cart={cart} clearCart={clearCart} />}
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <Checkout cart={cart} clearCart={clearCart} />
+                    <Footer />
+                  </>
+                }
               />
+              <Route path="/login" element={<LoginPage />} />
             </Routes>
           </div>
-
-          <Footer />
         </div>
       </BrowserRouter>
     </UserProvider>

@@ -1,5 +1,5 @@
 import React from "react";
-import ProductCard from "../Components/ProductCard";
+import ProductCard from "../components/ProductCard";
 import { Check, Heart } from "lucide-react";
 
 const Shop = ({
@@ -7,7 +7,6 @@ const Shop = ({
   setActiveMainCategory,
   activeCategory,
   setActiveCategory,
-  addToCart,
   filteredProducts,
 }) => {
   const mainCategories = [
@@ -97,7 +96,7 @@ const Shop = ({
 
         {/* MAIN CATEGORY CIRCLES */}
         <div className="flex flex-wrap justify-center gap-8 w-full">
-          {mainCategories.map((mainCat, idx) => (
+          {mainCategories.map((mainCat) => (
             <button
               key={mainCat.name}
               onClick={() => setActiveMainCategory(mainCat.name)}
@@ -180,7 +179,7 @@ const Shop = ({
               className="animate-fadeInUp"
               style={{ animationDelay: `${idx * 40}ms` }}
             >
-              <ProductCard product={product} addToCart={addToCart} />
+              <ProductCard product={product} />
             </div>
           ))}
         </div>
