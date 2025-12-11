@@ -1,19 +1,62 @@
 import { useState } from "react";
 import Icons from "../data/Icons";
+import { api } from "../api";
 
 const Checkout = ({ cart, clearCart }) => {
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  const handlePlaceOrder = (e) => {
+  const handlePlaceOrder = async (e) => {
     e.preventDefault();
-    setOrderId(Math.floor(Math.random() * 10000));
-    setIsOrderPlaced(true);
-    // Simulate API call and clear cart after a delay
-    setTimeout(() => {
-      clearCart();
-    }, 2000);
+
+    const loadRazorpay = () =>
+      new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.appendChild(script);
+      });
+
+    try {
+      await loadRazorpay();
+      const amountPaise = Math.round(total * 100);
+      const { data } = await api.post("/payments/create-order", { amount: amountPaise });
+
+      const options = {
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: "Ecommerce Store",
+        description: "Order payment",
+        order_id: data.orderId,
+        theme: { color: "#f97316" },
+        handler: async function (response) {
+          const verifyRes = await api.post("/payments/verify", {
+            orderId: response.razorpay_order_id,
+            paymentId: response.razorpay_payment_id,
+            signature: response.razorpay_signature,
+          });
+          if (verifyRes.data?.success) {
+            setOrderId(data.orderId);
+            setIsOrderPlaced(true);
+            setTimeout(() => {
+              clearCart();
+            }, 1500);
+          } else {
+            alert("Payment verification failed");
+          }
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || "Payment initialization failed. Please try again.";
+      alert(msg);
+      console.error(err);
+    }
   };
 
   if (isOrderPlaced) {

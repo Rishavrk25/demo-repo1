@@ -3,8 +3,17 @@ import express from "express";
 import cors from "cors";
 import authRouter from "./routes/authRouter.js";
 import "./models/dbConnection.js";
+import dotenv from 'dotenv';
+import Razorpay from 'razorpay';
 
+dotenv.config({path:'backend/config/config.env'});
+
+export const instance = new Razorpay({
+  key_id: process.env.RAZORPAY_API_KEY,
+  key_secret: process.env.RAZORPAY_SECRET_KEY,
+});
 dotenv.config();
+
 
 const app = express();
 app.use(express.json());
