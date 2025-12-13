@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useContext } from "react";
 import {
   Eye,
   EyeOff,
@@ -20,7 +20,7 @@ const Button = ({
   variant = "primary",
   className = "",
   type = "button",
-  icon: Icon,
+  icon,
   disabled = false,
 }) => {
   // Reduced py-3 to py-2.5 for tighter height
@@ -47,16 +47,15 @@ const Button = ({
         <div className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent z-10" />
       )}
       {children}
-      {Icon && (
-        <Icon
-          size={18}
-          className={
-            variant === "primary"
-              ? "group-hover:translate-x-1 transition-transform"
-              : ""
-          }
-        />
-      )}
+      {icon
+        ? React.createElement(icon, {
+            size: 18,
+            className:
+              variant === "primary"
+                ? "group-hover:translate-x-1 transition-transform"
+                : "",
+          })
+        : null}
     </button>
   );
 };
@@ -66,7 +65,7 @@ const InputField = ({
   label,
   type,
   placeholder,
-  icon: Icon,
+  icon,
   value,
   onChange,
   isPassword = false,
@@ -78,7 +77,7 @@ const InputField = ({
     <label className="text-xs font-medium text-slate-600 ml-1">{label}</label>
     <div className="relative group">
       <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-500 transition-colors duration-300">
-        <Icon size={18} />
+        {icon ? React.createElement(icon, { size: 18 }) : null}
       </div>
       {/* Reduced padding py-3 -> py-2.5 */}
       <input
@@ -117,22 +116,18 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
 
-  // Floating shapes for background animation
-  const [shapes, setShapes] = useState([]);
-
-  useEffect(() => {
-    // Generate random shapes for the background only on client side to avoid hydration mismatch
-    const newShapes = Array.from({ length: 6 }).map((_, i) => ({
+  const [shapes] = useState(() =>
+    Array.from({ length: 6 }).map((_, i) => ({
       id: i,
       size: Math.random() * 100 + 50,
       left: Math.random() * 100,
       top: Math.random() * 100,
       animationDuration: Math.random() * 20 + 10,
       delay: Math.random() * 5,
-    }));
-    setShapes(newShapes);
-  }, []);
+    }))
+  );
 
   const validateForm = () => {
     const newErrors = {};
@@ -167,8 +162,8 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const endpoint = isLogin ? "/auth/login" : "/auth/signup";
-      const payload = isLogin ? { email, password } : { name, email, password };
+      const endpoint = isAdminLogin ? "/admin/login" : isLogin ? "/auth/login" : "/auth/signup";
+      const payload = isAdminLogin ? { email, password } : isLogin ? { email, password } : { name, email, password };
 
       const response = await fetch(`http://localhost:8080${endpoint}`, {
         method: "POST",
@@ -209,8 +204,12 @@ export default function LoginPage() {
         setSuccessMessage("Account created successfully. Please log in.");
       } else {
         setSuccessMessage("Logged in successfully.");
-        // After login, redirect to home
-        setTimeout(() => navigate("/"), 500);
+        const dest =
+          isAdminLogin && data.user?.role === "admin" ? "/admin" : "/";
+        if (isAdminLogin && data.user?.role !== "admin") {
+          setApiError("This account is not an admin.");
+        }
+        setTimeout(() => navigate(dest), 500);
       }
     } catch (error) {
       console.error("Auth error:", error);
@@ -259,13 +258,30 @@ export default function LoginPage() {
             <Heart size={24} fill="currentColor" className="animate-pulse" />
           </div>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent mb-1">
-            {isLogin ? "Welcome Back!" : "Create Account"}
+            {isAdminLogin
+              ? "Admin Login"
+              : isLogin
+              ? "Welcome Back!"
+              : "Create Account"}
           </h1>
           <p className="text-slate-500 text-sm">
-            {isLogin
+            {isAdminLogin
+              ? "Login with an admin account to manage the store."
+              : isLogin
               ? "We missed you! Please enter your details."
               : "Join us to start your journey."}
           </p>
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setIsAdminLogin((v) => !v)}
+              className={`text-xs font-medium ${
+                isAdminLogin ? "text-pink-600" : "text-slate-500"
+              } hover:underline`}
+            >
+              {isAdminLogin ? "Switch to Customer Login" : "Admin Login"}
+            </button>
+          </div>
         </div>
 
         {/* API Error Message */}
@@ -282,7 +298,7 @@ export default function LoginPage() {
 
         {/* Login Form - Reduced gap space-y-6 to space-y-4 */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && (
+          {!isLogin && !isAdminLogin && (
             <InputField
               label="Full Name"
               type="text"
@@ -317,7 +333,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               error={errors.password}
             />
-            {isLogin && (
+            {isLogin && !isAdminLogin && (
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -365,39 +381,54 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        {/* Divider - Reduced vertical margin */}
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200"></div>
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white/50 backdrop-blur px-2 text-slate-400">
-              Or continue with
-            </span>
-          </div>
-        </div>
+        {!isAdminLogin && (
+          <>
+            {/* Divider - Reduced vertical margin */}
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-200"></div>
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white/50 backdrop-blur px-2 text-slate-400">
+                  Or continue with
+                </span>
+              </div>
+            </div>
 
-        {/* Social Buttons */}
-        <div className="grid grid-cols-2 gap-4">
-          <GoogleLoginButton onSuccess={() => navigate("/")} />
-          <Button variant="secondary">
-            <Github size={20} className="text-slate-800" />
-            <span className="text-sm">GitHub</span>
-          </Button>
-        </div>
+            {/* Social Buttons */}
+            <div className="grid grid-cols-2 gap-4">
+              <GoogleLoginButton
+                onSuccess={(user) => {
+                  const dest =
+                    isAdminLogin && user?.role === "admin" ? "/admin" : "/";
+                  if (isAdminLogin && user?.role !== "admin") {
+                    setApiError("This account is not an admin.");
+                  }
+                  navigate(dest);
+                }}
+              />
+              <Button variant="secondary">
+                <Github size={20} className="text-slate-800" />
+                <span className="text-sm">GitHub</span>
+              </Button>
+            </div>
+          </>
+        )}
 
         {/* Footer */}
-        <div className="mt-6 text-center">
-          <p className="text-slate-500 text-sm">
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
-            <button
-              onClick={toggleMode}
-              className="text-pink-600 font-bold hover:underline decoration-2 underline-offset-2"
-            >
-              {isLogin ? "Sign up" : "Log in"}
-            </button>
-          </p>
-        </div>
+        {!isAdminLogin && (
+          <div className="mt-6 text-center">
+            <p className="text-slate-500 text-sm">
+              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <button
+                onClick={toggleMode}
+                className="text-pink-600 font-bold hover:underline decoration-2 underline-offset-2"
+              >
+                {isLogin ? "Sign up" : "Log in"}
+              </button>
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Styles for custom animations not in standard Tailwind */}

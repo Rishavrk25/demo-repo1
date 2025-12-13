@@ -1,11 +1,50 @@
 import { useState } from "react";
 import Icons from "../data/Icons";
-import { api } from "../api";
+import { api, orders, setAuthToken, addresses } from "../api";
+import { useEffect, useContext } from "react";
+import { UserContext } from "../context/UserContext";
 
 const Checkout = ({ cart, clearCart }) => {
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const { setSavedAddresses } = useContext(UserContext);
+  const [addr, setAddr] = useState({
+    name: "",
+    line1: "",
+    line2: "",
+    city: "",
+    postalCode: "",
+    phone: "",
+    state: "",
+  });
+  const [addressesList, setAddressesList] = useState([]);
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setAuthToken(token);
+    (async () => {
+      try {
+        const res = await addresses.getMy();
+        const list = res.data.addresses || [];
+        setAddressesList(list);
+        setSavedAddresses(list);
+        const def = list.find((a) => a.isDefault);
+        if (def) {
+          setAddr({
+            name: def.name || "",
+            line1: def.line1 || "",
+            line2: def.line2 || "",
+            city: def.city || "",
+            postalCode: def.postalCode || "",
+            phone: def.phone || "",
+            state: def.state || "",
+          });
+        }
+      } catch (e) {
+        console.error("Failed to load addresses", e);
+      }
+    })();
+  }, [setSavedAddresses]);
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
@@ -41,6 +80,39 @@ const Checkout = ({ cart, clearCart }) => {
           if (verifyRes.data?.success) {
             setOrderId(data.orderId);
             setIsOrderPlaced(true);
+            try {
+              await orders.create({
+                items: cart.map((c) => ({
+                  productId: null,
+                  name: c.name,
+                  price: c.price,
+                  quantity: c.quantity,
+                  selectedSize: c.selectedSize,
+                  selectedColor: c.selectedColor,
+                  image: c.image,
+                  customNote: c.customNote,
+                })),
+                totalAmount: total,
+                currency: data.currency,
+                deliveryAddress: {
+                  name: addr.name,
+                  phone: addr.phone,
+                  line1: addr.line1,
+                  line2: addr.line2,
+                  city: addr.city,
+                  state: addr.state,
+                  postalCode: addr.postalCode,
+                  country: "IN",
+                },
+                
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+                status: "created",
+              });
+            } catch (e) {
+              console.error(e);
+            }
             setTimeout(() => {
               clearCart();
             }, 1500);
@@ -98,27 +170,113 @@ const Checkout = ({ cart, clearCart }) => {
               </div>
               <h2 className="font-serif text-xl font-bold text-gray-900">Shipping Details</h2>
             </div>
+            {addressesList.length > 0 && (
+              <div className="mb-4 space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Saved Addresses</label>
+                {addressesList.map((a) => (
+                  <div key={a._id} className="flex items-center justify-between p-3 rounded border">
+                    <div className="text-sm text-gray-700">
+                      <div className="font-medium">{a.name}</div>
+                      <div>{a.line1}{a.line2 ? `, ${a.line2}` : ""}</div>
+                      <div>{a.city}, {a.state} {a.postalCode}</div>
+                      <div>{a.phone}</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddr({
+                            name: a.name || "",
+                            line1: a.line1 || "",
+                            line2: a.line2 || "",
+                            city: a.city || "",
+                            postalCode: a.postalCode || "",
+                            phone: a.phone || "",
+                            state: a.state || "",
+                          });
+                        }}
+                        className="px-3 py-2 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs"
+                      >
+                        Use
+                      </button>
+                      {!a.isDefault && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await addresses.setDefault(a._id);
+                              const updated = addressesList.map((x) => ({ ...x, isDefault: x._id === a._id }));
+                              setAddressesList(updated);
+                              setSavedAddresses(updated);
+                          } catch (e) {
+                            console.error("Failed to set default address", e);
+                          }
+                        }}
+                        className="px-3 py-2 rounded bg-orange-50 text-orange-600 hover:bg-orange-100 text-xs"
+                      >
+                        Set Default
+                      </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await addresses.remove(a._id);
+                            const updated = addressesList.filter((x) => x._id !== a._id);
+                            setAddressesList(updated);
+                            setSavedAddresses(updated);
+                          } catch (e) {
+                            console.error("Failed to remove address", e);
+                          }
+                        }}
+                        className="px-3 py-2 rounded bg-red-50 text-red-600 hover:bg-red-100 text-xs"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             
             <form id="checkout-form" onSubmit={handlePlaceOrder} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-                <input required type="text" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Enter your full name" />
+                <input required type="text" value={addr.name} onChange={(e)=>setAddr({...addr,name:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Enter your full name" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Street Address</label>
-                <input required type="text" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="House no, Street name" />
+                <input required type="text" value={addr.line1} onChange={(e)=>setAddr({...addr,line1:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="House no, Street name" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
-                <input required type="text" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="City" />
+                <input required type="text" value={addr.city} onChange={(e)=>setAddr({...addr,city:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="City" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Pin Code</label>
-                <input required type="text" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Pin Code" />
+                <input required type="text" value={addr.postalCode} onChange={(e)=>setAddr({...addr,postalCode:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Pin Code" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-                <input required type="tel" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="+91 98765 43210" />
+                <input required type="tel" value={addr.phone} onChange={(e)=>setAddr({...addr,phone:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="+91 98765 43210" />
+              </div>
+              <div className="md:col-span-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await addresses.add({ ...addr });
+                      const updated = [res.data.address, ...addressesList];
+                      setAddressesList(updated);
+                      setSavedAddresses(updated);
+                    } catch (e) {
+                      console.error("Failed to save address", e);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 text-sm"
+                >
+                  Save Address
+                </button>
               </div>
             </form>
           </div>

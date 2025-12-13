@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   googleId: { type: String, default: null },
   picture: { type: String, default: null },
   authProvider: { type: String, enum: ["local", "google"], default: "local" },
+  role: { type: String, enum: ["user", "admin"], default: "user" },
   createdAt: { type: Date, default: Date.now },
 });
 

@@ -6,6 +6,10 @@ import "./models/dbConnection.js";
 import dotenv from 'dotenv';
 import Razorpay from 'razorpay';
 
+app.use(cors());
+app.use(express.json());
+
+
 dotenv.config({path:'backend/config/config.env'});
 
 export const instance = new Razorpay({

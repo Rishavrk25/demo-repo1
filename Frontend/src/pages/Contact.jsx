@@ -1,6 +1,60 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Icons from "../data/Icons";
+import axios from 'axios';
+
 const Contact = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    subject: 'General Inquiry',
+    message: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setSuccess(false);
+
+    try {
+      const token = localStorage.getItem('token');
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      const response = await axios.post(
+        'http://localhost:8080/contact/submit',
+        formData,
+        { headers }
+      );
+
+      if (response.data.success) {
+        setSuccess(true);
+        setFormData({
+          name: '',
+          email: '',
+          phone: '',
+          subject: 'General Inquiry',
+          message: ''
+        });
+        setTimeout(() => setSuccess(false), 5000);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to send message. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div>
             <div className="bg-orange-50 py-16 text-center px-4 animate-fadeIn">
@@ -14,20 +68,67 @@ const Contact = () => {
                 {/* Contact Form */}
                 <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 animate-fadeInLeft">
                   <h2 className="font-serif text-2xl font-bold text-gray-900 mb-6">Send us a Message</h2>
-                  <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+                  
+                  {success && (
+                    <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 flex items-center gap-2">
+                      <Icons.CheckCircle className="w-5 h-5" />
+                      <span>Thank you! Your message has been sent successfully.</span>
+                    </div>
+                  )}
+
+                  {error && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                      {error}
+                    </div>
+                  )}
+
+                  <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Your Name</label>
-                        <input type="text" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" placeholder="Enter your name" />
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Your Name *</label>
+                        <input 
+                          type="text" 
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          required
+                          className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" 
+                          placeholder="Enter your name" 
+                        />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                        <input type="email" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" placeholder="Enter your email" />
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                        <input 
+                          type="email" 
+                          name="email"
+                          value={formData.email}
+                          onChange={handleChange}
+                          required
+                          className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" 
+                          placeholder="Enter your email" 
+                        />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Subject</label>
-                      <select className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number (Optional)</label>
+                      <input 
+                        type="tel" 
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" 
+                        placeholder="Enter your phone number" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                      <select 
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md"
+                      >
                         <option>General Inquiry</option>
                         <option>Order Status</option>
                         <option>Custom Order Request</option>
@@ -35,12 +136,33 @@ const Contact = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
-                      <textarea rows="4" className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" placeholder="How can we help you?"></textarea>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Message *</label>
+                      <textarea 
+                        rows="4" 
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300 focus:shadow-md" 
+                        placeholder="How can we help you?"
+                      ></textarea>
                     </div>
-                    <button className="w-full bg-pink-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-pink-200 hover:bg-pink-700 transition-all duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2">
-                      <Icons.Send className="w-5 h-5" />
-                      Send Message
+                    <button 
+                      type="submit"
+                      disabled={loading}
+                      className={`w-full bg-pink-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-pink-200 hover:bg-pink-700 transition-all duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                    >
+                      {loading ? (
+                        <>
+                          <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <Icons.Send className="w-5 h-5" />
+                          Send Message
+                        </>
+                      )}
                     </button>
                   </form>
                 </div>

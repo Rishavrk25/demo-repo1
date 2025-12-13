@@ -10,6 +10,11 @@ dotenv.config();
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, JWT_SECRET, JWT_TIMEOUT } =
   process.env;
 
+const isAdminEmail = (email) => {
+  const list = process.env.ADMIN_EMAILS || "";
+  return list.split(",").map((e) => e.trim().toLowerCase()).includes(email.toLowerCase());
+};
+
 // Sign up with email and password
 export const signup = async (req, res) => {
   try {
@@ -40,6 +45,7 @@ export const signup = async (req, res) => {
       password: hashedPassword,
       picture,
       authProvider: "local",
+      role: isAdminEmail(email) ? "admin" : "user",
     });
 
     // Generate JWT token
@@ -56,6 +62,7 @@ export const signup = async (req, res) => {
         email: user.email,
         picture: user.picture,
         authProvider: user.authProvider,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -110,6 +117,7 @@ export const login = async (req, res) => {
         email: user.email,
         picture: user.picture,
         authProvider: user.authProvider,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -165,6 +173,7 @@ export const googleLogin = async (req, res) => {
         googleId: userRes.data.id,
         picture,
         authProvider: "google",
+        role: isAdminEmail(email) ? "admin" : "user",
       });
     } else if (user.authProvider === "local") {
       // Link Google to existing local account
@@ -196,6 +205,7 @@ export const googleLogin = async (req, res) => {
         email: user.email,
         picture: user.picture,
         authProvider: user.authProvider,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -229,6 +239,7 @@ export const getUser = async (req, res) => {
         email: user.email,
         picture: user.picture,
         authProvider: user.authProvider,
+        role: user.role,
       },
     });
   } catch (error) {

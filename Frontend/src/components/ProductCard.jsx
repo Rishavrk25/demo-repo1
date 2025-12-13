@@ -1,12 +1,62 @@
 import { useNavigate } from "react-router-dom";
 import Icons from "../data/Icons";
-const ProductCard = ({ product }) => {
+import { useContext, useEffect, useState } from "react";
+import { UserContext } from "../context/UserContext";
+import { wishlist, setAuthToken, products } from "../api";
+const ProductCard = ({ product, onDelete }) => {
   const navigate = useNavigate();
+  const { isLoggedIn, user } = useContext(UserContext);
+  const [toast, setToast] = useState("");
+  const isAdmin = isLoggedIn && user?.role === "admin";
+  
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setAuthToken(token);
+  }, []);
+  
+  const addToWishlist = async () => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+    try {
+      await wishlist.add({
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        category: product.category,
+      });
+      setToast("Added to wishlist");
+      setTimeout(() => setToast(""), 1500);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Are you sure you want to delete "${product.name}"?`)) {
+      return;
+    }
+    try {
+      await products.delete(product.id);
+      setToast("Product deleted");
+      setTimeout(() => {
+        setToast("");
+        if (onDelete) onDelete(product.id);
+      }, 1000);
+    } catch (e) {
+      console.error(e);
+      setToast("Failed to delete");
+      setTimeout(() => setToast(""), 2000);
+    }
+  };
+
   return (
-  <div className="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 ease-out overflow-hidden border border-orange-50 flex flex-col h-full transform hover:-translate-y-2">
+  <div className="group bg_white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 ease-out overflow-hidden border border-orange-50 flex flex-col h-full transform hover:-translate-y-2">
     <div className="relative h-64 overflow-hidden bg-orange-50">
       <img 
-        src={product.image} 
+        src={product.images?.[0] || product.image || "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=600"} 
         alt={product.name} 
         className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-1000 ease-in-out"
         onError={(e) => {
@@ -19,9 +69,25 @@ const ProductCard = ({ product }) => {
           Bestseller
         </span>
       )}
-      <button className="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur-sm rounded-full text-pink-500 hover:bg-pink-500 hover:text-white transition-all duration-300 z-10 shadow-sm hover:shadow-md transform hover:scale-110">
-        <Icons.Heart className="w-5 h-5" />
-      </button>
+      {!isAdmin && (
+        <button onClick={addToWishlist} className="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur-sm rounded-full text-pink-500 hover:bg-pink-500 hover:text-white transition-all duration-300 z-10 shadow-sm hover:shadow-md transform hover:scale-110">
+          <Icons.Heart className="w-5 h-5" />
+        </button>
+      )}
+      {isAdmin && (
+        <button 
+          onClick={handleDelete} 
+          className="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur-sm rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 z-10 shadow-sm hover:shadow-md transform hover:scale-110"
+          title="Delete Product"
+        >
+          <Icons.Trash className="w-5 h-5" />
+        </button>
+      )}
+      {toast && (
+        <div className="absolute bottom-3 right-3 bg-pink-600 text-white text-xs px-3 py-2 rounded-lg shadow-md animate-fadeIn">
+          {toast}
+        </div>
+      )}
     </div>
     
     <div className="p-5 flex flex-col flex-grow">
@@ -31,16 +97,18 @@ const ProductCard = ({ product }) => {
       
       <div className="flex items-center justify-between mt-auto">
         <span className="text-xl font-bold text-gray-900">₹{product.price}</span>
-        <button 
-           onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/product/${product.id}`);
-          }}
-          className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 active:bg-orange-800 transition-all duration-300 flex items-center gap-2 shadow-orange-200 shadow-lg transform active:scale-95 hover:shadow-xl"
-        >
-          <Icons.ShoppingBag className="w-4 h-4" />
-          Add to Seva
-        </button>
+        {!isAdmin && (
+          <button 
+             onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/product/${product.id}`);
+            }}
+            className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 active:bg-orange-800 transition-all duration-300 flex items-center gap-2 shadow-orange-200 shadow-lg transform active:scale-95 hover:shadow-xl"
+          >
+            <Icons.ShoppingBag className="w-4 h-4" />
+            Add to Seva
+          </button>
+        )}
       </div>
     </div>
   </div>

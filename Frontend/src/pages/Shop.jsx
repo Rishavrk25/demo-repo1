@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useContext } from "react";
 import ProductCard from "../components/ProductCard";
 import { Check, Heart } from "lucide-react";
+import AdminLayout from "../components/AdminLayout";
+import { UserContext } from "../context/UserContext";
 
 const Shop = ({
   activeMainCategory,
@@ -9,48 +11,50 @@ const Shop = ({
   setActiveCategory,
   filteredProducts,
 }) => {
+  const { user, isLoggedIn } = useContext(UserContext);
+  const isAdmin = isLoggedIn && user?.role === "admin";
   const mainCategories = [
     {
       id: "all",
       name: "All",
       image:
-        "https://images.pexels.com/photos/3757945/pexels-photo-3757945.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/1090638/pexels-photo-1090638.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     {
       id: "torans",
       name: "Torans/Bandarwaals",
       image:
-        "https://images.pexels.com/photos/5411474/pexels-photo-5411474.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/6044266/pexels-photo-6044266.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     {
       id: "hangings",
       name: "Siders/Hangings",
       image:
-        "https://images.pexels.com/photos/7048052/pexels-photo-7048052.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/1090638/pexels-photo-1090638.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     {
       id: "rangolis",
       name: "MDF Rangolis",
       image:
-        "https://images.pexels.com/photos/4124621/pexels-photo-4124621.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/6044266/pexels-photo-6044266.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     {
       id: "candles",
       name: "Scented Candles",
       image:
-        "https://images.pexels.com/photos/6757659/pexels-photo-6757659.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://irishomefragrances.com/cdn/shop/products/INAC8147LA_1.jpg?v=1751867752&width=2048",
     },
     {
       id: "backdrops",
       name: "Backdrops",
       image:
-        "https://images.pexels.com/photos/2292919/pexels-photo-2292919.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/2306281/pexels-photo-2306281.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     {
       id: "gifts",
       name: "Gift Items",
       image:
-        "https://images.pexels.com/photos/5411470/pexels-photo-5411470.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/264985/pexels-photo-264985.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
   ];
 
@@ -86,8 +90,8 @@ const Shop = ({
     subCategoriesMap[activeMainCategory] ||
     subCategoriesMap["Torans/Bandarwaals"];
 
-  return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  const shopContent = (
+    <>
       {/* HEADER + MAIN CATEGORIES */}
       <div className="items-center md:flex-row md:justify-between mb-12 animate-fadeIn">
         <h1 className="font-serif text-4xl text-gray-900 mb-6 md:mb-0">
@@ -184,6 +188,16 @@ const Shop = ({
           ))}
         </div>
       )}
+    </>
+  );
+
+  if (isAdmin) {
+    return <AdminLayout>{shopContent}</AdminLayout>;
+  }
+
+  return (
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-screen">
+      {shopContent}
     </main>
   );
 };

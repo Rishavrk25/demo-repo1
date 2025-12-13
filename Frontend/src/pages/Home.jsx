@@ -7,7 +7,7 @@ import HERO_IMAGES from '../data/HeroImages';
 import { useNavigate } from 'react-router-dom';
 
 
-const Home = ({ heroIndex }) => {
+const Home = ({ heroIndex, products }) => { // Accept products prop
 
   const navigate = useNavigate();
 
@@ -93,7 +93,7 @@ const Home = ({ heroIndex }) => {
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {PRODUCTS.slice(0, 4).map((product, i) => (
+                  {products && products.slice(0, 4).map((product, i) => (
                     <div key={product.id} className="animate-fadeInUp" style={{ animationDelay: `${i * 100}ms` }}>
                       <ProductCard product={product} />
                     </div>

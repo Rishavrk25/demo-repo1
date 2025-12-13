@@ -1,17 +1,46 @@
 import { useNavigate, useParams } from "react-router-dom";
-import PRODUCTS from "../data/Products";
-import { useState } from "react";
+// import PRODUCTS from "../data/Products"; // Removed
+import { useState, useEffect } from "react";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Star } from "lucide-react";
+import { useContext } from "react";
+import { UserContext } from "../context/UserContext";
+import { products as productsApi } from "../api";
 
 const ProductDetails = ({ onAddToCart}) => {
+ 
+  const { user, isLoggedIn } = useContext(UserContext);
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = PRODUCTS.find(p => p.id === parseInt(id));
+  // const product = PRODUCTS.find(p => p.id === parseInt(id)); // Removed
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
   
   const [size, setSize] = useState('M');
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
   const [selectedColor, setSelectedColor] = useState('Red');
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const res = await productsApi.getById(id);
+        if (res.data.success) {
+            setProduct(res.data.product);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProduct();
+  }, [id]);
+
+  if (loading) return (
+     <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-500"></div>
+    </div>
+  );
 
   if (!product) return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
@@ -20,15 +49,60 @@ const ProductDetails = ({ onAddToCart}) => {
     </div>
   );
 
-  const showSize = product.mainCategory !== 'Decorative';
-  const sizes = product.mainCategory === 'Laddu Gopal Dresses' ? ['0', '1', '2', '3', '4', '5'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-  const colors = ['Red', 'Pink', 'Blue', 'Green'];
+  const showSize = product.category !== 'Decorative'; // Assuming 'category' is mapped correctly
+  // Note: Backend has 'sizes' array. We should use it if available.
+  const sizes = product.sizes && product.sizes.length > 0 ? product.sizes : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  const colors = product.colors && product.colors.length > 0 ? product.colors : ['Red', 'Pink', 'Blue', 'Green'];
 
-  const handleAddToCart = () => {
-    if (onAddToCart) {
-        onAddToCart({ ...product, selectedSize: showSize ? size : null, selectedColor, quantity, customNote: note });
-    }
+const handleAddToCart = async () => {
+  if (!isLoggedIn) {
+    alert("Please login first");
+    navigate("/login");
+    return;
+  }
+
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    alert("Session expired, please login again");
+    navigate("/login");
+    return;
+  }
+
+  const cartItem = {
+    productId: product.id,
+    name: product.name,
+    price: product.price,
+    quantity,
+    selectedSize: showSize ? size : null,
+    selectedColor,
+    image: product.images?.[0] || product.image,
+    customNote: note,
   };
+
+  try {
+    const res = await fetch("http://localhost:8080/cart/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        userId: user._id,
+        email: user.email,
+        item: cartItem,
+      }),
+    });
+
+    const data = await res.json();
+    console.log("Saved to DB:", data);
+  } catch (error) {
+    console.error("Error saving to DB:", error);
+  }
+};
+
+
+ 
 
   return (
     <>
@@ -46,9 +120,15 @@ const ProductDetails = ({ onAddToCart}) => {
             {/* Image Section */}
             <div className="h-[50vh] md:h-full relative bg-gray-100">
               <img 
-                src={product.image} 
+                src={product.images?.[0] || product.image || "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800"} 
                 alt={product.name} 
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  console.log("Product image failed to load:", product.images?.[0] || product.image);
+                  e.target.onerror = null;
+                  e.target.src = "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800";
+                }}
+                onLoad={() => console.log("Product image loaded:", product.images?.[0] || product.image)}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
             </div>

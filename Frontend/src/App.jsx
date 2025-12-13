@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import Icons from "./data/Icons";
 import HERO_IMAGES from "./data/HeroImages";
-import PRODUCTS from "./data/Products";
-import CartDrawer from "./Components/CartDrawer";
+// import PRODUCTS from "./data/Products"; // Removed hardcoded data
+import CartDrawer from "./components/CartDrawer";
 import Checkout from "./pages/Checkout";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
@@ -10,10 +10,17 @@ import Shop from "./pages/Shop";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Footer from "./components/Footer";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import ProductDetails from "./pages/ProductDetails";
 import { UserProvider } from "./context/UserContext";
+import { UserContext } from "./context/UserContext";
 import LoginPage from "./pages/LoginPage";
+import MyOrders from "./pages/MyOrders";
+import Wishlist from "./pages/Wishlist";
+import AdminDashboard from "./pages/AdminDashboard";
+import AddProduct from "./pages/AddProduct";
+import ProductList from "./pages/ProductList";
+import { cart as cartApi, setAuthToken, products as productsApi } from "./api"; // Added productsApi
 
 // --- Main App Component ---
 
@@ -25,53 +32,171 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeMainCategory, setActiveMainCategory] = useState("All");
   const [heroIndex, setHeroIndex] = useState(0);
+  const [allProducts, setAllProducts] = useState([]); // State for products
 
-  const addToCart = (product) => {
+  // Fetch products
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await productsApi.getAll();
+        if (res.data.success) {
+            // Map _id to id to match frontend expectation if necessary, 
+            // but ideally we should just use _id everywhere. 
+            // For compatibility with existing code that might use .id, let's add id: _id
+            // Also map images[0] to image for components expecting a single image
+            const mapped = res.data.products.map(p => ({
+                ...p, 
+                id: p._id,
+                image: p.images && p.images.length > 0 ? p.images[0] : "https://via.placeholder.com/300"
+            }));
+            setAllProducts(mapped);
+        }
+      } catch (err) {
+        console.error("Failed to fetch products:", err);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+
+  const addToCart = async (product) => {
     const uniqueId = `${product.id}-${product.selectedColor || "default"}-${
       product.selectedSize || "default"
     }`;
     const cartItem = { ...product, cartItemId: uniqueId };
 
-    setCart((prev) => {
-      const existing = prev.find((item) => item.cartItemId === uniqueId);
-      if (existing) {
-        return prev.map((item) =>
-          item.cartItemId === uniqueId
-            ? { ...item, quantity: item.quantity + product.quantity }
-            : item
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        setAuthToken(token);
+        const res = await cartApi.add({ item: cartItem });
+        const items = res.data.cart?.items || [];
+        if (items.length) {
+          setCart(items);
+        } else {
+          setCart((prev) => {
+            const existing = prev.find((i) => i.cartItemId === uniqueId);
+            if (existing) {
+              return prev.map((i) =>
+                i.cartItemId === uniqueId
+                  ? { ...i, quantity: i.quantity + product.quantity }
+                  : i
+              );
+            }
+            return [...prev, cartItem];
+          });
+        }
+      } catch (e) {
+        setCart((prev) => {
+          const existing = prev.find((i) => i.cartItemId === uniqueId);
+          if (existing) {
+            return prev.map((i) =>
+              i.cartItemId === uniqueId
+                ? { ...i, quantity: i.quantity + product.quantity }
+                : i
+            );
+          }
+          return [...prev, cartItem];
+        });
+      }
+      setIsCartOpen(true);
+    } else {
+      window.location.href = "/login";
+    }
+  };
+
+  const updateQuantity = async (cartItemId, delta) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        setAuthToken(token);
+        const res = await cartApi.updateQty(cartItemId, delta);
+        const items = res.data.cart?.items || [];
+        if (items.length) setCart(items);
+      } catch (e) {
+        setCart((prev) =>
+          prev.map((item) => {
+            if (item.cartItemId === cartItemId) {
+              return { ...item, quantity: Math.max(1, item.quantity + delta) };
+            }
+            return item;
+          })
         );
       }
-      return [...prev, cartItem];
-    });
-    setIsCartOpen(true);
+    } else {
+      setCart((prev) =>
+        prev.map((item) => {
+          if (item.cartItemId === cartItemId) {
+            return { ...item, quantity: Math.max(1, item.quantity + delta) };
+          }
+          return item;
+        })
+      );
+    }
   };
 
-  const updateQuantity = (cartItemId, delta) => {
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.cartItemId === cartItemId) {
-          return { ...item, quantity: Math.max(1, item.quantity + delta) };
-        }
-        return item;
-      })
-    );
-  };
-
-  const removeItem = (cartItemId) => {
-    setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+  const removeItem = async (cartItemId) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        setAuthToken(token);
+        const res = await cartApi.remove(cartItemId);
+        const items = res.data.cart?.items || [];
+        if (items.length || items.length === 0) setCart(items);
+      } catch (e) {
+        setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+      }
+    } else {
+      setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+    }
   };
 
   const clearCart = () => {
     setCart([]);
   };
 
-  const filteredProducts = PRODUCTS.filter((product) => {
+  const refreshCart = async () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        setAuthToken(token);
+        const res = await cartApi.getMy();
+        const items = res.data.cart?.items || [];
+        setCart(items);
+      } catch {}
+    }
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      setAuthToken(token);
+      (async () => {
+        try {
+          const res = await cartApi.getMy();
+          const items = res.data.cart?.items || [];
+          setCart(items);
+        } catch {}
+      })();
+    }
+  }, []);
+
+  const filteredProducts = allProducts.filter((product) => {
     const matchMain =
       activeMainCategory === "All" ||
-      product.mainCategory === activeMainCategory;
+      product.category === activeMainCategory || // Mapped from backend 'category' to frontend 'Main' conceptual match
+      // Note: Frontend uses "Torans/Bandarwaals", backend model has 'category' field. 
+      // We might need to adjust mapping or just match directly if backend data follows frontend naming.
+      // Let's assume for now user inputs match Main Categories, or we might need robust mapping.
+      product.category === activeMainCategory; 
 
+    // Quick fix: The backend model has `category` and `subCategory`.
+    // The frontend logic compares `product.mainCategory` (from hardcoded) to `activeMainCategory`.
+    // So we should interpret backend `category` as `mainCategory`.
+    
+    // Also handling subCategory
     const matchSub =
-      activeCategory === "All" || product.category === activeCategory;
+      activeCategory === "All" || product.subCategory === activeCategory;
 
     return matchMain && matchSub;
   });
@@ -130,12 +255,33 @@ export default function App() {
             cart={cart}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
+            refreshCart={refreshCart}
             onCheckout={() => setView("checkout")}
           />
 
           {/* Main Content Area with Page Transition */}
           <div key={view} className="animate-fadeIn min-h-[calc(100vh-5rem)]">
             <Routes>
+              <Route
+                path="/checkout"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <ProtectedRoute>
+                      <Checkout cart={cart} clearCart={clearCart} />
+                    </ProtectedRoute>
+                    <Footer />
+                  </>
+                }
+              />
               <Route
                 path="/"
                 element={
@@ -149,7 +295,7 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <Home heroIndex={heroIndex} />
+                    <Home heroIndex={heroIndex} products={allProducts} /> 
                     <Footer />
                   </>
                 }
@@ -240,8 +386,9 @@ export default function App() {
                   </>
                 }
               />
+              <Route path="/login" element={<LoginPage />} />
               <Route
-                path="/checkout"
+                path="/admin"
                 element={
                   <>
                     <Navbar
@@ -253,16 +400,156 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <Checkout cart={cart} clearCart={clearCart} />
+                    <AdminRoute>
+                      <AdminDashboard />
+                    </AdminRoute>
                     <Footer />
                   </>
                 }
               />
-              <Route path="/login" element={<LoginPage />} />
+              <Route
+                path="/admin/products"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <AdminRoute>
+                      <ProductList />
+                    </AdminRoute>
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
+                path="/admin/add-product"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <AdminRoute>
+                      <AddProduct />
+                    </AdminRoute>
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <ProtectedRoute>
+                      <MyOrders />
+                    </ProtectedRoute>
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
+                path="/wishlist"
+                element={
+                  <>
+                    <Navbar
+                      view={view}
+                      setView={setView}
+                      isCartOpen={isCartOpen}
+                      setIsCartOpen={setIsCartOpen}
+                      totalItems={totalItems}
+                      isMobileMenuOpen={isMobileMenuOpen}
+                      setIsMobileMenuOpen={setIsMobileMenuOpen}
+                    />
+                    <ProtectedRoute>
+                      <Wishlist />
+                    </ProtectedRoute>
+                    <Footer />
+                  </>
+                }
+              />
             </Routes>
           </div>
         </div>
       </BrowserRouter>
     </UserProvider>
+  );
+}
+
+function ProtectedRoute({ children }) {
+  const { isLoggedIn } = useContext(UserContext);
+  const navigate = useNavigate();
+
+  if (isLoggedIn) return children;
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-orange-100 text-center">
+        <h2 className="font-serif text-2xl text-gray-900 mb-2">Login required</h2>
+        <p className="text-gray-600 mb-6">Login first to continue.</p>
+        <div className="flex justify-center gap-3">
+          <button
+            onClick={() => navigate("/login")}
+            className="px-5 py-2 rounded-lg bg-pink-600 text-white hover:bg-pink-700"
+          >
+            Login
+          </button>
+          <button
+            onClick={() => navigate("/shop")}
+            className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
+          >
+            Keep Browsing
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminRoute({ children }) {
+  const { isLoggedIn, user } = useContext(UserContext);
+  const navigate = useNavigate();
+  if (isLoggedIn && user?.role === "admin") return children;
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-orange-100 text-center">
+        <h2 className="font-serif text-2xl text-gray-900 mb-2">Admin only</h2>
+        <p className="text-gray-600 mb-6">
+          Login with an admin account to access this page.
+        </p>
+        <div className="flex justify-center gap-3">
+          <button
+            onClick={() => navigate("/login")}
+            className="px-5 py-2 rounded-lg bg-pink-600 text-white hover:bg-pink-700"
+          >
+            Login
+          </button>
+          <button
+            onClick={() => navigate("/")}
+            className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
+          >
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
