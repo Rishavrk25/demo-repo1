@@ -226,15 +226,6 @@ const Navbar = ({
                       <>
                         <button
                           onClick={() => {
-                            navigate("/account");
-                            setIsProfileOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition"
-                        >
-                          My Account
-                        </button>
-                        <button
-                          onClick={() => {
                             navigate("/orders");
                             setIsProfileOpen(false);
                           }}
@@ -267,7 +258,7 @@ const Navbar = ({
               </div>
             ) : (
               <button
-                className="hidden md:block"
+                className="hidden md:block px-6 py-2.5 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105"
                 onClick={() => navigate("/login")}
               >
                 Login

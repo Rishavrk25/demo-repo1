@@ -11,6 +11,18 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
 
   const navigate = useNavigate();
 
+  // Get newest products sorted by createdAt
+  const newArrivals = products 
+    ? [...products]
+        .sort((a, b) => {
+          // Sort by createdAt in descending order (newest first)
+          const dateA = new Date(a.createdAt || 0);
+          const dateB = new Date(b.createdAt || 0);
+          return dateB - dateA;
+        })
+        .slice(0, 4) // Get top 4 newest
+    : [];
+
   return (
     <>
             {/* Hero Section */}
@@ -48,7 +60,15 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                   >
                     Shop Now <Icons.ChevronRight className="w-4 h-4" />
                   </button>
-                  <button className="px-8 py-4 bg-white/80 text-gray-700 border border-gray-200 rounded-xl font-medium hover:bg-gray-50 hover:text-pink-600 transition-all duration-300 hover:border-pink-200">
+                  <button 
+                    onClick={() => {
+                      const newArrivalsSection = document.getElementById('new-arrivals');
+                      if (newArrivalsSection) {
+                        newArrivalsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }
+                    }}
+                    className="px-8 py-4 bg-white/80 text-gray-700 border border-gray-200 rounded-xl font-medium hover:bg-gray-50 hover:text-pink-600 transition-all duration-300 hover:border-pink-200"
+                  >
                     View New Arrivals
                   </button>
                 </div>
@@ -102,6 +122,57 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
 
                 <div className="mt-10 text-center md:hidden">
                   <button onClick={() => navigate('/shop')} className="px-6 py-3 border border-pink-200 text-pink-600 rounded-lg font-medium">View All Products</button>
+                </div>
+              </div>
+            </section>
+
+            {/* New Arrivals */}
+            <section id="new-arrivals" className="relative py-20 overflow-hidden">
+              {/* Gradient Background */}
+              <div className="absolute inset-0 bg-gradient-to-br from-pink-50 via-violet-50 to-orange-50"></div>
+              
+              {/* Decorative Elements */}
+              <div className="absolute top-10 left-10 w-32 h-32 bg-pink-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+              <div className="absolute top-20 right-10 w-32 h-32 bg-violet-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+              <div className="absolute -bottom-8 left-1/2 w-32 h-32 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-end mb-12 animate-fadeIn">
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-violet-600 text-white text-xs font-bold mb-3 shadow-lg animate-pulse">
+                      <Icons.Star className="w-3 h-3" fill="currentColor" />
+                      NEW
+                    </div>
+                    <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Fresh Arrivals</h2>
+                    <p className="text-gray-600">Just added to our divine collection</p>
+                  </div>
+                  <button 
+                    onClick={() => navigate('/shop')} 
+                    className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-medium rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105"
+                  >
+                    View All <Icons.ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {newArrivals.map((product, i) => (
+                    <div 
+                      key={product.id} 
+                      className="animate-fadeInUp transform hover:-translate-y-2 transition-all duration-300" 
+                      style={{ animationDelay: `${i * 100}ms` }}
+                    >
+                      <ProductCard product={product} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-10 text-center md:hidden">
+                  <button 
+                    onClick={() => navigate('/shop')} 
+                    className="px-8 py-3 bg-gradient-to-r from-pink-500 to-violet-600 text-white rounded-xl font-medium shadow-lg"
+                  >
+                    View All New Arrivals
+                  </button>
                 </div>
               </div>
             </section>

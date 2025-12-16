@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import UserModel from "../models/userModel.js";
 import OrderModel from "../models/orderModel.js";
+import ProductModel from "../models/productModel.js";
 
 const getAuthUser = async (req) => {
   const token = req.headers.authorization?.split(" ")[1];
@@ -24,8 +25,26 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ message: "Invalid order payload" });
     }
 
+    // Validate stock availability for all items
+    for (const item of items) {
+      const product = await ProductModel.findById(item.productId);
+      
+      if (!product) {
+        return res.status(404).json({ 
+          message: `Product "${item.name || item.productId}" not found` 
+        });
+      }
+
+      if (product.stock < item.quantity) {
+        return res.status(400).json({ 
+          message: `Insufficient stock for "${product.name}". Available: ${product.stock}, Requested: ${item.quantity}` 
+        });
+      }
+    }
+
     console.log("Creating order with data:", { userId: user._id, email: user.email, items, totalAmount });
 
+    // Create the order
     const order = await OrderModel.create({
       userId: user._id,
       email: user.email,
@@ -40,7 +59,16 @@ export const createOrder = async (req, res) => {
       status: status || "created",
     });
 
-    console.log("Order created successfully:", order);
+    // Decrease stock for each item after successful order creation
+    for (const item of items) {
+      await ProductModel.findByIdAndUpdate(
+        item.productId,
+        { $inc: { stock: -item.quantity } },
+        { new: true }
+      );
+    }
+
+    console.log("Order created successfully and stock updated:", order);
     return res.status(201).json({ order });
   } catch (err) {
     console.error("Create order error:", err);

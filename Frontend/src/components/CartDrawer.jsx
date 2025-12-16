@@ -85,23 +85,6 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeItem, refresh
                   <p className="text-orange-600 font-bold text-sm mt-1">
                     ₹{item.price}
                   </p>
-                  <div className="flex items-center gap-3 mt-2">
-                    <button
-                      onClick={() => updateQuantity(item.cartItemId, -1)}
-                      className="w-6 h-6 flex items-center justify-center bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="text-sm font-medium w-4 text-center">
-                      {item.quantity}
-                    </span>
-                    <button
-                      onClick={() => updateQuantity(item.cartItemId, 1)}
-                      className="w-6 h-6 flex items-center justify-center bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
                 </div>
                 <button
                   onClick={() => removeItem(item.cartItemId)}

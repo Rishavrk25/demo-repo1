@@ -19,6 +19,7 @@ const ProductDetails = ({ onAddToCart}) => {
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
   const [selectedColor, setSelectedColor] = useState('Red');
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -61,6 +62,17 @@ const handleAddToCart = async () => {
     return;
   }
 
+  // Check stock availability
+  if (!product.stock || product.stock === 0) {
+    alert("This product is currently out of stock");
+    return;
+  }
+
+  if (quantity > product.stock) {
+    alert(`Only ${product.stock} items available in stock`);
+    return;
+  }
+
   const token = localStorage.getItem("token");
 
   if (!token) {
@@ -70,7 +82,7 @@ const handleAddToCart = async () => {
   }
 
   const cartItem = {
-    productId: product.id,
+    productId: product._id,
     name: product.name,
     price: product.price,
     quantity,
@@ -117,20 +129,59 @@ const handleAddToCart = async () => {
 
         <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
           <div className="grid grid-cols-1 md:grid-cols-2">
-            {/* Image Section */}
-            <div className="h-[50vh] md:h-full relative bg-gray-100">
-              <img 
-                src={product.images?.[0] || product.image || "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800"} 
-                alt={product.name} 
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  console.log("Product image failed to load:", product.images?.[0] || product.image);
-                  e.target.onerror = null;
-                  e.target.src = "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800";
-                }}
-                onLoad={() => console.log("Product image loaded:", product.images?.[0] || product.image)}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+            {/* Image Gallery Section */}
+            <div className="h-[50vh] md:h-full relative bg-gray-100 flex flex-col">
+              {/* Main Image Display */}
+              <div className="flex-1 relative overflow-hidden">
+                <img 
+                  src={product.images?.[selectedImageIndex] || product.images?.[0] || product.image || "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800"} 
+                  alt={`${product.name} - Image ${selectedImageIndex + 1}`}
+                  className="w-full h-full object-cover transition-all duration-500 ease-in-out"
+                  onError={(e) => {
+                    console.log("Product image failed to load:", product.images?.[selectedImageIndex]);
+                    e.target.onerror = null;
+                    e.target.src = "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800";
+                  }}
+                  onLoad={() => console.log("Product image loaded:", product.images?.[selectedImageIndex])}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                
+                {/* Image Counter Badge */}
+                {product.images && product.images.length > 1 && (
+                  <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-medium">
+                    {selectedImageIndex + 1} / {product.images.length}
+                  </div>
+                )}
+              </div>
+
+              {/* Thumbnail Gallery */}
+              {product.images && product.images.length > 1 && (
+                <div className="bg-white/95 backdrop-blur-sm p-4 border-t border-gray-200">
+                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                    {product.images.map((image, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedImageIndex(index)}
+                        className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 transform hover:scale-105 ${
+                          selectedImageIndex === index 
+                            ? 'border-pink-600 ring-2 ring-pink-200 scale-105' 
+                            : 'border-gray-200 hover:border-pink-300'
+                        }`}
+                      >
+                        <img 
+                          src={image} 
+                          alt={`${product.name} thumbnail ${index + 1}`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=200";
+                          }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Details Section */}
@@ -145,6 +196,13 @@ const handleAddToCart = async () => {
                   <div className="flex items-center gap-1 text-amber-400 font-bold text-sm bg-amber-50 px-2 py-1 rounded-md">
                     <Star className="w-4 h-4 fill-current" />
                     {product.rating || "4.8"} (124 reviews)
+                  </div>
+                  <div className={`px-3 py-1 rounded-md text-xs font-bold ${
+                    product.stock > 10 ? 'bg-green-100 text-green-700' : 
+                    product.stock > 0 ? 'bg-orange-100 text-orange-700' : 
+                    'bg-red-100 text-red-700'
+                  }`}>
+                    {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
                   </div>
                 </div>
                 <p className="text-gray-600 leading-relaxed">
@@ -220,8 +278,9 @@ const handleAddToCart = async () => {
                     </button>
                     <span className="w-8 text-center font-bold text-gray-900">{quantity}</span>
                     <button 
-                      onClick={() => setQuantity(quantity + 1)}
-                      className="p-3 text-gray-500 hover:text-gray-900 transition-colors"
+                      onClick={() => setQuantity(Math.min(product.stock || 1, quantity + 1))}
+                      disabled={quantity >= (product.stock || 1)}
+                      className="p-3 text-gray-500 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -229,10 +288,11 @@ const handleAddToCart = async () => {
                   
                   <button 
                     onClick={handleAddToCart}
-                    className="flex-1 bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-pink-200 hover:shadow-pink-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                    disabled={!product.stock || product.stock === 0}
+                    className="flex-1 bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-pink-200 hover:shadow-pink-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                   >
                     <ShoppingBag className="w-5 h-5" />
-                    Add to Cart - ₹{(product.price * quantity).toFixed(2)}
+                    {product.stock > 0 ? `Add to Cart - ₹${(product.price * quantity).toFixed(2)}` : 'Out of Stock'}
                   </button>
                 </div>
               </div>

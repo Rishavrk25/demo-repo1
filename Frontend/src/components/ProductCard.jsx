@@ -53,7 +53,10 @@ const ProductCard = ({ product, onDelete }) => {
   };
 
   return (
-  <div className="group bg_white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 ease-out overflow-hidden border border-orange-50 flex flex-col h-full transform hover:-translate-y-2">
+  <div 
+    onClick={() => !isAdmin && navigate(`/product/${product.id}`)}
+    className={`group bg_white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 ease-out overflow-hidden border border-orange-50 flex flex-col h-full transform hover:-translate-y-2 ${!isAdmin ? 'cursor-pointer' : ''}`}
+  >
     <div className="relative h-64 overflow-hidden bg-orange-50">
       <img 
         src={product.images?.[0] || product.image || "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=600"} 
@@ -64,19 +67,35 @@ const ProductCard = ({ product, onDelete }) => {
            e.target.src = "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=600"; 
         }}
       />
-      {product.bestseller && (
-        <span className="absolute top-3 left-3 bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg z-10 animate-fadeIn">
-          Bestseller
-        </span>
-      )}
+      <div className="absolute top-3 left-3 flex gap-2 z-10">
+        {product.bestseller && (
+          <span className="bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-fadeIn">
+            Bestseller
+          </span>
+        )}
+        {product.newArrival && (
+          <span className="bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-fadeIn">
+            New Arrival
+          </span>
+        )}
+      </div>
       {!isAdmin && (
-        <button onClick={addToWishlist} className="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur-sm rounded-full text-pink-500 hover:bg-pink-500 hover:text-white transition-all duration-300 z-10 shadow-sm hover:shadow-md transform hover:scale-110">
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            addToWishlist();
+          }} 
+          className="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur-sm rounded-full text-pink-500 hover:bg-pink-500 hover:text-white transition-all duration-300 z-10 shadow-sm hover:shadow-md transform hover:scale-110"
+        >
           <Icons.Heart className="w-5 h-5" />
         </button>
       )}
       {isAdmin && (
         <button 
-          onClick={handleDelete} 
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDelete();
+          }} 
           className="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur-sm rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 z-10 shadow-sm hover:shadow-md transform hover:scale-110"
           title="Delete Product"
         >
@@ -97,18 +116,6 @@ const ProductCard = ({ product, onDelete }) => {
       
       <div className="flex items-center justify-between mt-auto">
         <span className="text-xl font-bold text-gray-900">₹{product.price}</span>
-        {!isAdmin && (
-          <button 
-             onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/product/${product.id}`);
-            }}
-            className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 active:bg-orange-800 transition-all duration-300 flex items-center gap-2 shadow-orange-200 shadow-lg transform active:scale-95 hover:shadow-xl"
-          >
-            <Icons.ShoppingBag className="w-4 h-4" />
-            Add to Seva
-          </button>
-        )}
       </div>
     </div>
   </div>

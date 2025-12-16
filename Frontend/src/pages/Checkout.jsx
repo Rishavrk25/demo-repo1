@@ -49,6 +49,41 @@ const Checkout = ({ cart, clearCart }) => {
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
 
+    // Validate stock before payment
+    try {
+      for (const item of cart) {
+        const productId = item.productId || item._id || item.id;
+        if (!productId) {
+          alert(`Invalid product in cart: ${item.name}`);
+          return;
+        }
+        
+        // Fetch current product stock
+        const response = await fetch(`http://localhost:8080/products/${productId}`);
+        if (!response.ok) {
+          alert(`Could not verify stock for: ${item.name}`);
+          return;
+        }
+        
+        const productData = await response.json();
+        const product = productData.product;
+        
+        if (!product || !product.stock || product.stock === 0) {
+          alert(`"${item.name}" is currently out of stock. Please remove it from your cart.`);
+          return;
+        }
+        
+        if (item.quantity > product.stock) {
+          alert(`Only ${product.stock} units of "${item.name}" are available. Please update your cart.`);
+          return;
+        }
+      }
+    } catch (error) {
+      console.error("Stock validation error:", error);
+      alert("Failed to validate product availability. Please try again.");
+      return;
+    }
+
     const loadRazorpay = () =>
       new Promise((resolve, reject) => {
         const script = document.createElement("script");
@@ -72,52 +107,62 @@ const Checkout = ({ cart, clearCart }) => {
         order_id: data.orderId,
         theme: { color: "#f97316" },
         handler: async function (response) {
-          const verifyRes = await api.post("/payments/verify", {
-            orderId: response.razorpay_order_id,
-            paymentId: response.razorpay_payment_id,
-            signature: response.razorpay_signature,
-          });
-          if (verifyRes.data?.success) {
-            setOrderId(data.orderId);
-            setIsOrderPlaced(true);
-            try {
-              await orders.create({
-                items: cart.map((c) => ({
-                  productId: null,
-                  name: c.name,
-                  price: c.price,
-                  quantity: c.quantity,
-                  selectedSize: c.selectedSize,
-                  selectedColor: c.selectedColor,
-                  image: c.image,
-                  customNote: c.customNote,
-                })),
-                totalAmount: total,
-                currency: data.currency,
-                deliveryAddress: {
-                  name: addr.name,
-                  phone: addr.phone,
-                  line1: addr.line1,
-                  line2: addr.line2,
-                  city: addr.city,
-                  state: addr.state,
-                  postalCode: addr.postalCode,
-                  country: "IN",
-                },
+          try {
+            const verifyRes = await api.post("/payments/verify", {
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+            });
+            
+            if (verifyRes.data?.success) {
+              try {
+                const orderRes = await orders.create({
+                  items: cart.map((c) => ({
+                    productId: c.productId || c._id || c.id,
+                    name: c.name,
+                    price: c.price,
+                    quantity: c.quantity,
+                    selectedSize: c.selectedSize,
+                    selectedColor: c.selectedColor,
+                    image: c.image,
+                    customNote: c.customNote,
+                  })),
+                  totalAmount: total,
+                  currency: data.currency,
+                  deliveryAddress: {
+                    name: addr.name,
+                    phone: addr.phone,
+                    line1: addr.line1,
+                    line2: addr.line2,
+                    city: addr.city,
+                    state: addr.state,
+                    postalCode: addr.postalCode,
+                    country: "IN",
+                  },
+                  
+                  razorpayOrderId: response.razorpay_order_id,
+                  razorpayPaymentId: response.razorpay_payment_id,
+                  razorpaySignature: response.razorpay_signature,
+                  status: "created",
+                });
                 
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                status: "created",
-              });
-            } catch (e) {
-              console.error(e);
+                console.log("Order created successfully:", orderRes);
+                setOrderId(data.orderId);
+                setIsOrderPlaced(true);
+                setTimeout(() => {
+                  clearCart();
+                }, 1500);
+              } catch (orderError) {
+                console.error("Order creation failed:", orderError);
+                const errorMsg = orderError?.response?.data?.message || orderError?.message || "Failed to create order";
+                alert(`Order creation failed: ${errorMsg}\n\nYour payment was successful but the order could not be saved. Please contact support with payment ID: ${response.razorpay_payment_id}`);
+              }
+            } else {
+              alert("Payment verification failed");
             }
-            setTimeout(() => {
-              clearCart();
-            }, 1500);
-          } else {
-            alert("Payment verification failed");
+          } catch (verifyError) {
+            console.error("Payment verification error:", verifyError);
+            alert("Payment verification failed. Please contact support.");
           }
         },
       };

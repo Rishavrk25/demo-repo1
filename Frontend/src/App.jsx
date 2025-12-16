@@ -182,19 +182,14 @@ export default function App() {
   }, []);
 
   const filteredProducts = allProducts.filter((product) => {
+    // When "All" is selected for main category, show all products
+    // Otherwise, match the product's category with the selected main category
     const matchMain =
       activeMainCategory === "All" ||
-      product.category === activeMainCategory || // Mapped from backend 'category' to frontend 'Main' conceptual match
-      // Note: Frontend uses "Torans/Bandarwaals", backend model has 'category' field. 
-      // We might need to adjust mapping or just match directly if backend data follows frontend naming.
-      // Let's assume for now user inputs match Main Categories, or we might need robust mapping.
-      product.category === activeMainCategory; 
+      product.category === activeMainCategory;
 
-    // Quick fix: The backend model has `category` and `subCategory`.
-    // The frontend logic compares `product.mainCategory` (from hardcoded) to `activeMainCategory`.
-    // So we should interpret backend `category` as `mainCategory`.
-    
-    // Also handling subCategory
+    // When "All" is selected for subcategory, show all products
+    // Otherwise, match the product's subCategory with the selected category
     const matchSub =
       activeCategory === "All" || product.subCategory === activeCategory;
 
@@ -228,6 +223,12 @@ export default function App() {
         @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
         @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
         @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes blob {
+          0% { transform: translate(0px, 0px) scale(1); }
+          33% { transform: translate(30px, -50px) scale(1.1); }
+          66% { transform: translate(-20px, 20px) scale(0.9); }
+          100% { transform: translate(0px, 0px) scale(1); }
+        }
 
         .animate-fadeIn { animation: fadeIn 0.8s ease-out forwards; }
         .animate-fadeInUp { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; }
@@ -235,11 +236,14 @@ export default function App() {
         .animate-slideInRight { animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-float { animation: float 6s ease-in-out infinite; }
         .animate-scaleIn { animation: scaleIn 0.5s ease-out forwards; }
+        .animate-blob { animation: blob 7s infinite; }
         
         .delay-100 { animation-delay: 100ms; }
         .delay-200 { animation-delay: 200ms; }
         .delay-300 { animation-delay: 300ms; }
         .delay-500 { animation-delay: 500ms; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
         
         /* Smooth Scrollbar for drawer */
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }

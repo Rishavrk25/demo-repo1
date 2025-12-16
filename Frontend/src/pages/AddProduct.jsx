@@ -7,6 +7,9 @@ import AdminLayout from "../components/AdminLayout";
 const AddProduct = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -14,7 +17,7 @@ const AddProduct = () => {
     originalPrice: "",
     category: "Torans/Bandarwaals",
     subCategory: "Marigold",
-    images: [""], // Start with one empty string
+    images: [],
     sizes: [],
     colors: [],
     stock: "",
@@ -45,7 +48,6 @@ const AddProduct = () => {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     if (name === "category") {
-      // Reset subcategory when category changes
       setFormData((prev) => ({
         ...prev,
         category: value,
@@ -59,19 +61,31 @@ const AddProduct = () => {
     }
   };
 
-  const handleImageChange = (index, value) => {
-    const newImages = [...formData.images];
-    newImages[index] = value;
-    setFormData({ ...formData, images: newImages });
+  // Convert file to base64
+  const fileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
   };
 
-  const addImageField = () => {
-    setFormData({ ...formData, images: [...formData.images, ""] });
+  // Handle file selection
+  const handleFileSelect = async (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+
+    // Create preview URLs
+    const previews = files.map(file => URL.createObjectURL(file));
+    setImagePreviews(prev => [...prev, ...previews]);
+    setSelectedFiles(prev => [...prev, ...files]);
   };
 
-  const removeImageField = (index) => {
-    const newImages = formData.images.filter((_, i) => i !== index);
-    setFormData({ ...formData, images: newImages });
+  // Remove image from selection
+  const removeImage = (index) => {
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const toggleSize = (size) => {
@@ -86,18 +100,52 @@ const AddProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (selectedFiles.length === 0) {
+      alert("Please select at least one image");
+      return;
+    }
+
     setLoading(true);
+    setUploadingImages(true);
 
     try {
-      // Clean up images (remove empty strings)
-      const cleanedImages = formData.images.filter((img) => img.trim() !== "");
+      // Convert all files to base64
+      const base64Images = await Promise.all(
+        selectedFiles.map(file => fileToBase64(file))
+      );
+
+      // Upload images to Cloudinary
+      const uploadResponse = await fetch("http://localhost:8080/upload/multiple", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ images: base64Images }),
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload images");
+      }
+
+      const uploadData = await uploadResponse.json();
       
+      if (!uploadData.success) {
+        throw new Error(uploadData.error || "Failed to upload images");
+      }
+
+      setUploadingImages(false);
+
+      // Extract image URLs
+      const imageUrls = uploadData.images.map(img => img.url);
+
+      // Create product with uploaded image URLs
       const payload = {
         ...formData,
         price: Number(formData.price),
         originalPrice: formData.originalPrice ? Number(formData.originalPrice) : undefined,
         stock: Number(formData.stock),
-        images: cleanedImages,
+        images: imageUrls,
       };
 
       await products.add(payload);
@@ -105,9 +153,10 @@ const AddProduct = () => {
       navigate("/admin/products");
     } catch (error) {
       console.error("Failed to add product:", error);
-      alert("Failed to add product. Please check your inputs.");
+      alert(error.message || "Failed to add product. Please try again.");
     } finally {
       setLoading(false);
+      setUploadingImages(false);
     }
   };
 
@@ -233,38 +282,52 @@ const AddProduct = () => {
            </div>
         </div>
 
-        {/* Images */}
+        {/* Image Upload Section */}
         <div>
-           <label className="block text-sm font-medium text-gray-700 mb-2">Image URLs</label>
-           <div className="space-y-3">
-             {formData.images.map((url, index) => (
-               <div key={index} className="flex gap-2">
-                 <input
-                   type="text"
-                   value={url}
-                   onChange={(e) => handleImageChange(index, e.target.value)}
-                   placeholder="https://example.com/image.jpg"
-                   className="flex-1 px-4 py-2 border border-orange-200 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent outline-none"
-                 />
-                 {formData.images.length > 1 && (
-                   <button
-                     type="button"
-                     onClick={() => removeImageField(index)}
-                     className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                   >
-                     <Icons.Close className="w-5 h-5"/>
-                   </button>
-                 )}
-               </div>
-             ))}
-             <button
-               type="button"
-               onClick={addImageField}
-               className="text-sm text-pink-600 font-medium hover:underline"
-             >
-               + Add another image URL
-             </button>
-           </div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Product Images</label>
+          
+          {/* File Input */}
+          <div className="mb-4">
+            <label className="flex items-center justify-center w-full px-4 py-6 border-2 border-dashed border-orange-300 rounded-lg cursor-pointer hover:border-pink-500 transition-colors bg-orange-50 hover:bg-pink-50">
+              <div className="text-center">
+                <Icons.Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                <span className="text-sm text-gray-600">Click to upload images</span>
+                <p className="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 10MB each</p>
+              </div>
+              <input
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          {/* Image Previews */}
+          {imagePreviews.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {imagePreviews.map((preview, index) => (
+                <div key={index} className="relative group">
+                  <img
+                    src={preview}
+                    alt={`Preview ${index + 1}`}
+                    className="w-full h-32 object-cover rounded-lg border-2 border-orange-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(index)}
+                    className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Icons.Close className="w-4 h-4" />
+                  </button>
+                  <div className="absolute bottom-2 left-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                    {index + 1}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
          {/* Flags */}
@@ -299,7 +362,7 @@ const AddProduct = () => {
               loading ? "opacity-70 cursor-not-allowed" : ""
             }`}
           >
-            {loading ? "Adding Product..." : "Add Product"}
+            {uploadingImages ? "Uploading Images..." : loading ? "Adding Product..." : "Add Product"}
           </button>
         </div>
       </form>
@@ -309,3 +372,4 @@ const AddProduct = () => {
 };
 
 export default AddProduct;
+
