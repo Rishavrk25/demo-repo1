@@ -53,7 +53,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto animate-fadeInUp delay-300">
                   <button 
-                    onClick={() => navigate('/shop')}
+                    onClick={() => {navigate('/shop'); window.scrollTo(0, 0);}}
                     className="px-8 py-4 bg-pink-600 text-white rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2"
                   >
                     Shop Now <Icons.ChevronRight className="w-4 h-4" />
