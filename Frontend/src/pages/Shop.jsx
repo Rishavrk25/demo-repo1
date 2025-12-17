@@ -18,25 +18,25 @@ const Shop = ({
       id: "all",
       name: "All",
       image:
-        "https://images.pexels.com/photos/1090638/pexels-photo-1090638.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
+        "images/all..jpg",
     },
     {
       id: "torans",
       name: "Torans/Bandarwaals",
       image:
-        "https://images.pexels.com/photos/6044266/pexels-photo-6044266.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
+        "images/toran.jpeg",
     },
     {
       id: "hangings",
       name: "Siders/Hangings",
       image:
-        "https://images.pexels.com/photos/1090638/pexels-photo-1090638.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
+        "images/i3.webp",
     },
     {
       id: "rangolis",
       name: "MDF Rangolis",
       image:
-        "https://images.pexels.com/photos/6044266/pexels-photo-6044266.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
+        "images/i2.avif",
     },
     {
       id: "candles",
@@ -48,25 +48,32 @@ const Shop = ({
       id: "backdrops",
       name: "Backdrops",
       image:
-        "https://images.pexels.com/photos/2306281/pexels-photo-2306281.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
+        "images/Lotus_Hangings.webp",
     },
     {
       id: "gifts",
       name: "Gift Items",
       image:
-        "https://images.pexels.com/photos/264985/pexels-photo-264985.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
+        "images/image copy.png",
+    },
+    {
+      id: "other",
+      name: "Other",
+      image:
+        "images/other.jpg",
     },
   ];
 
   // Specific Subcategories mapping based on Main Category
   const subCategoriesMap = {
-    "Torans/Bandarwaals": ["All", "Marigold", "Pearl", "Beads", "Embroidered"],
+    "Torans/Bandarwaals": ["All", "Marigold", "Pearl", "Beads", "Embroidered", "Other"],
     "Siders/Hangings": [
       "All",
       "Metal",
       "Mirror Work",
       "Peacock",
       "Traditional",
+      "Other",
     ],
     "MDF Rangolis": [
       "All",
@@ -74,6 +81,7 @@ const Shop = ({
       "Floral",
       "Peacock Design",
       "Portable",
+      "Other",
     ],
     "Scented Candles": [
       "All",
@@ -81,9 +89,11 @@ const Shop = ({
       "Decorative",
       "Jar Candles",
       "Stands",
+      "Other",
     ],
-    Backdrops: ["All", "Religious", "Curtains", "Floral Panels", "Decor"],
-    "Gift Items": ["All", "Kurtis", "Laddu Gopal Dresses", "Idols", "Hampers"],
+    Backdrops: ["All", "Religious", "Curtains", "Floral Panels", "Decor", "Other"],
+    "Gift Items": ["All", "Kurtis", "Laddu Gopal Dresses", "Idols", "Hampers", "Other"],
+    "Other": ["All", "Other"],
   };
   // Get relevant subcategories or default to empty array
   const currentSubCategories =
@@ -107,7 +117,7 @@ const Shop = ({
               className="group flex flex-col items-center gap-3 transition-all duration-300"
             >
               <div
-                className={`relative w-28 h-28 md:w-32 md:h-32 rounded-full overflow-hidden shadow-lg border-4 transition-all duration-300 transform group-hover:scale-110 
+                className={`relative w-28 h-28 md:w-30 md:h-30 rounded-full overflow-hidden shadow-lg border-4 transition-all duration-300 transform group-hover:scale-110 
                   ${
                     activeMainCategory === mainCat.name
                       ? "border-pink-600 scale-110 ring-4 ring-pink-100"

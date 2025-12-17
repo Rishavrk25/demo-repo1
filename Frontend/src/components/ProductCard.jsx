@@ -54,7 +54,12 @@ const ProductCard = ({ product, onDelete }) => {
 
   return (
   <div 
-    onClick={() => !isAdmin && navigate(`/product/${product.id}`)}
+    onClick={() => {
+      if (!isAdmin) {
+        navigate(`/product/${product.id}`);
+        window.scrollTo(0, 0);
+      }
+    }}
     className={`group bg_white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 ease-out overflow-hidden border border-orange-50 flex flex-col h-full transform hover:-translate-y-2 ${!isAdmin ? 'cursor-pointer' : ''}`}
   >
     <div className="relative h-64 overflow-hidden bg-orange-50">

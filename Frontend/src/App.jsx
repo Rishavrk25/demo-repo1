@@ -279,9 +279,9 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <ProtectedRoute>
+                    
                       <Checkout cart={cart} clearCart={clearCart} />
-                    </ProtectedRoute>
+                   
                     <Footer />
                   </>
                 }
@@ -379,9 +379,11 @@ export default function App() {
                     />
                     <ProductDetails
                       onAddToCart={addToCart}
+                      refreshCart={refreshCart}
+                      cart={cart}
+                      setIsCartOpen={setIsCartOpen}
                       onNavigate={setView}
                       isCartOpen={isCartOpen}
-                      setIsCartOpen={setIsCartOpen}
                       totalItems={totalItems}
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
@@ -404,9 +406,9 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <AdminRoute>
+                    
                       <AdminDashboard />
-                    </AdminRoute>
+                   
                     <Footer />
                   </>
                 }
@@ -424,9 +426,9 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <AdminRoute>
+                   
                       <ProductList />
-                    </AdminRoute>
+                   
                     <Footer />
                   </>
                 }
@@ -444,9 +446,9 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <AdminRoute>
+                   
                       <AddProduct />
-                    </AdminRoute>
+                  
                     <Footer />
                   </>
                 }
@@ -464,9 +466,9 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <ProtectedRoute>
+                    
                       <MyOrders />
-                    </ProtectedRoute>
+                    
                     <Footer />
                   </>
                 }
@@ -484,9 +486,9 @@ export default function App() {
                       isMobileMenuOpen={isMobileMenuOpen}
                       setIsMobileMenuOpen={setIsMobileMenuOpen}
                     />
-                    <ProtectedRoute>
+                    
                       <Wishlist />
-                    </ProtectedRoute>
+                    
                     <Footer />
                   </>
                 }
@@ -499,61 +501,5 @@ export default function App() {
   );
 }
 
-function ProtectedRoute({ children }) {
-  const { isLoggedIn } = useContext(UserContext);
-  const navigate = useNavigate();
 
-  if (isLoggedIn) return children;
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-orange-100 text-center">
-        <h2 className="font-serif text-2xl text-gray-900 mb-2">Login required</h2>
-        <p className="text-gray-600 mb-6">Login first to continue.</p>
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={() => navigate("/login")}
-            className="px-5 py-2 rounded-lg bg-pink-600 text-white hover:bg-pink-700"
-          >
-            Login
-          </button>
-          <button
-            onClick={() => navigate("/shop")}
-            className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
-          >
-            Keep Browsing
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function AdminRoute({ children }) {
-  const { isLoggedIn, user } = useContext(UserContext);
-  const navigate = useNavigate();
-  if (isLoggedIn && user?.role === "admin") return children;
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-orange-100 text-center">
-        <h2 className="font-serif text-2xl text-gray-900 mb-2">Admin only</h2>
-        <p className="text-gray-600 mb-6">
-          Login with an admin account to access this page.
-        </p>
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={() => navigate("/login")}
-            className="px-5 py-2 rounded-lg bg-pink-600 text-white hover:bg-pink-700"
-          >
-            Login
-          </button>
-          <button
-            onClick={() => navigate("/")}
-            className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
-          >
-            Home
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}

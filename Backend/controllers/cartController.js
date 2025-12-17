@@ -104,3 +104,22 @@ export const updateQuantity = async (req, res) => {
   }
 };
 
+export const clearCart = async (req, res) => {
+  try {
+    const user = await getAuthUser(req);
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+    const cart = await CartModel.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { items: [] } },
+      { new: true }
+    );
+    if (!cart) {
+      // Create empty cart if it doesn't exist
+      const newCart = await CartModel.create({ userId: user._id, email: user.email, items: [] });
+      return res.json({ cart: newCart, message: "Cart cleared" });
+    }
+    return res.json({ cart, message: "Cart cleared" });
+  } catch (err) {
+    return res.status(500).json({ message: "Failed to clear cart" });
+  }
+};

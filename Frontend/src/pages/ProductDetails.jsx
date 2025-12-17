@@ -1,12 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 // import PRODUCTS from "../data/Products"; // Removed
 import { useState, useEffect } from "react";
-import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Star } from "lucide-react";
+import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Star, CheckCircle } from "lucide-react";
 import { useContext } from "react";
 import { UserContext } from "../context/UserContext";
 import { products as productsApi } from "../api";
 
-const ProductDetails = ({ onAddToCart}) => {
+const ProductDetails = ({ onAddToCart, refreshCart, cart = [], setIsCartOpen }) => {
  
   const { user, isLoggedIn } = useContext(UserContext);
   const { id } = useParams();
@@ -14,12 +14,16 @@ const ProductDetails = ({ onAddToCart}) => {
   // const product = PRODUCTS.find(p => p.id === parseInt(id)); // Removed
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showToast, setShowToast] = useState(false);
   
   const [size, setSize] = useState('M');
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
   const [selectedColor, setSelectedColor] = useState('Red');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  
+  // Check if product is already in cart
+  const isInCart = cart.some(item => item.productId === id || item.productId === product?._id);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -108,8 +112,18 @@ const handleAddToCart = async () => {
 
     const data = await res.json();
     console.log("Saved to DB:", data);
+    
+    // Refresh cart count in navbar
+    if (refreshCart) {
+      refreshCart();
+    }
+    
+    // Show success toast
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
   } catch (error) {
     console.error("Error saving to DB:", error);
+    alert("Failed to add item to cart. Please try again.");
   }
 };
 
@@ -128,15 +142,15 @@ const handleAddToCart = async () => {
         </button>
 
         <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
-          <div className="grid grid-cols-1 md:grid-cols-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 h-[90vh]">
             {/* Image Gallery Section */}
-            <div className="h-[50vh] md:h-full relative bg-gray-100 flex flex-col">
+            <div className="min-h-[500px] md:min-h-[600px] relative bg-gray-100 flex flex-col">
               {/* Main Image Display */}
               <div className="flex-1 relative overflow-hidden">
                 <img 
                   src={product.images?.[selectedImageIndex] || product.images?.[0] || product.image || "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800"} 
                   alt={`${product.name} - Image ${selectedImageIndex + 1}`}
-                  className="w-full h-full object-cover transition-all duration-500 ease-in-out"
+                  className="w-full h-full object-fill transition-all duration-500 ease-in-out"
                   onError={(e) => {
                     console.log("Product image failed to load:", product.images?.[selectedImageIndex]);
                     e.target.onerror = null;
@@ -185,13 +199,13 @@ const handleAddToCart = async () => {
             </div>
 
             {/* Details Section */}
-            <div className="p-8 md:p-12 flex flex-col justify-center">
-              <div className="mb-6">
-                <span className="inline-block px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-bold tracking-wide uppercase mb-3">
+            <div className="p-6 md:p-8 flex flex-col">
+              <div className="mb-4">
+                <span className="inline-block px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-bold tracking-wide uppercase mb-2">
                   {product.mainCategory} • {product.category}
                 </span>
-                <h1 className="font-serif text-4xl text-gray-900 mb-2">{product.name}</h1>
-                <div className="flex items-center gap-4 mb-4">
+                <h1 className="font-serif text-3xl text-gray-900 mb-2">{product.name}</h1>
+                <div className="flex items-center gap-3 mb-3">
                   <p className="text-2xl font-bold text-gray-900">₹{product.price}</p>
                   <div className="flex items-center gap-1 text-amber-400 font-bold text-sm bg-amber-50 px-2 py-1 rounded-md">
                     <Star className="w-4 h-4 fill-current" />
@@ -205,57 +219,12 @@ const handleAddToCart = async () => {
                     {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
                   </div>
                 </div>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-600 leading-relaxed text-sm">
                   {product.description || "Experience the finest quality craftsmanship. Designed with attention to detail and made from premium materials to ensure lasting beauty and comfort."}
                 </p>
               </div>
 
-              <div className="space-y-6">
-                {/* Color Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-3">Select Color</label>
-                  <div className="flex gap-3">
-                    {colors.map((color) => (
-                      <button
-                        key={color}
-                        onClick={() => setSelectedColor(color)}
-                        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
-                          selectedColor === color ? 'border-gray-900 scale-110' : 'border-transparent hover:scale-105'
-                        }`}
-                        style={{ backgroundColor: color.toLowerCase() === 'red' ? '#ef4444' : color.toLowerCase() === 'pink' ? '#db2777' : color.toLowerCase() === 'blue' ? '#3b82f6' : '#22c55e' }}
-                        title={color}
-                      >
-                        {selectedColor === color && <Check className="w-5 h-5 text-white drop-shadow-md" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Size Selection */}
-                {showSize && (
-                  <div>
-                    <div className="flex justify-between items-center mb-3">
-                      <label className="block text-sm font-medium text-gray-900">Select Size</label>
-                      <button className="text-xs text-pink-600 underline hover:text-pink-700">Size Guide</button>
-                    </div>
-                    <div className="flex flex-wrap gap-3">
-                      {sizes.map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => setSize(s)}
-                          className={`w-12 h-12 rounded-xl flex items-center justify-center font-medium transition-all ${
-                            size === s 
-                            ? 'bg-gray-900 text-white shadow-lg transform -translate-y-1' 
-                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'
-                          }`}
-                        >
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
+              <div className="space-y-4">
                 {/* Custom Note */}
                 <div>
                   <label className="block text-sm font-medium text-gray-900 mb-2">Custom Note (Optional)</label>
@@ -286,20 +255,49 @@ const handleAddToCart = async () => {
                     </button>
                   </div>
                   
-                  <button 
-                    onClick={handleAddToCart}
-                    disabled={!product.stock || product.stock === 0}
-                    className="flex-1 bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-pink-200 hover:shadow-pink-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                  >
-                    <ShoppingBag className="w-5 h-5" />
-                    {product.stock > 0 ? `Add to Cart - ₹${(product.price * quantity).toFixed(2)}` : 'Out of Stock'}
-                  </button>
+                  {isInCart ? (
+                    <button 
+                      onClick={() => {
+                        if (setIsCartOpen) {
+                          setIsCartOpen(true);
+                        }
+                      }}
+                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-green-200 hover:shadow-green-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle className="w-5 h-5" />
+                      Go to Cart
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={handleAddToCart}
+                      disabled={!product.stock || product.stock === 0}
+                      className="flex-1 bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-pink-200 hover:shadow-pink-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                      <ShoppingBag className="w-5 h-5" />
+                      {product.stock > 0 ? `Add to Cart - ₹${(product.price * quantity).toFixed(2)}` : 'Out of Stock'}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Success Toast Notification */}
+      {showToast && (
+        <div className="fixed top-24 right-4 z-50 animate-fadeInDown">
+          <div className="bg-white rounded-xl shadow-2xl border border-green-200 p-4 flex items-center gap-3 min-w-[300px]">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center flex-shrink-0">
+              <CheckCircle className="w-6 h-6 text-white" />
+            </div>
+            <div className="flex-1">
+              <p className="font-semibold text-gray-900">Added to Cart!</p>
+              <p className="text-sm text-gray-600">Item successfully added to your cart</p>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

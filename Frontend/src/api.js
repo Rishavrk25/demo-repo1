@@ -39,6 +39,7 @@ export const cart = {
   add: ({ item }) => api.post("/cart/add", { item }),
   remove: (cartItemId) => api.post("/cart/remove", { cartItemId }),
   updateQty: (cartItemId, delta) => api.post("/cart/update-qty", { cartItemId, delta }),
+  clear: () => api.post("/cart/clear"),
 };
 
 export const products = {

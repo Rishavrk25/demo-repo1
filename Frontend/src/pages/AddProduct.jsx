@@ -33,16 +33,18 @@ const AddProduct = () => {
     "MDF Rangolis",
     "Scented Candles",
     "Backdrops",
-    "Gift Items"
+    "Gift Items",
+    "Other"
   ];
 
   const subcategoriesMap = {
-    "Torans/Bandarwaals": ["Marigold", "Pearl", "Beads", "Embroidered"],
-    "Siders/Hangings": ["Marigold", "Pearl", "Beads", "Embroidered"],
-    "MDF Rangolis": ["Small", "Medium", "Large", "Custom"],
-    "Scented Candles": ["Lavender", "Rose", "Jasmine", "Sandalwood", "Mixed"],
-    "Backdrops": ["Wedding", "Birthday", "Festival", "Custom"],
-    "Gift Items": ["Hampers", "Decorative", "Personalized", "Seasonal"]
+    "Torans/Bandarwaals": ["Marigold", "Pearl", "Beads", "Embroidered", "Other"],
+    "Siders/Hangings": ["Marigold", "Pearl", "Beads", "Embroidered", "Other"],
+    "MDF Rangolis": ["Small", "Medium", "Large", "Custom", "Other"],
+    "Scented Candles": ["Lavender", "Rose", "Jasmine", "Sandalwood", "Mixed", "Other"],
+    "Backdrops": ["Wedding", "Birthday", "Festival", "Custom", "Other"],
+    "Gift Items": ["Hampers", "Decorative", "Personalized", "Seasonal", "Other"],
+    "Other": ["Other"]
   };
 
   const handleChange = (e) => {
@@ -207,30 +209,17 @@ const AddProduct = () => {
         </div>
 
         {/* Pricing */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Price (₹)</label>
-            <input
-              type="number"
-              name="price"
-              value={formData.price}
-              onChange={handleChange}
-              required
-              min="0"
-              className="w-full px-4 py-2 border border-orange-200 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Original Price (Optional)</label>
-            <input
-              type="number"
-              name="originalPrice"
-              value={formData.originalPrice}
-              onChange={handleChange}
-              min="0"
-              className="w-full px-4 py-2 border border-orange-200 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent outline-none"
-            />
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Price (₹)</label>
+          <input
+            type="number"
+            name="price"
+            value={formData.price}
+            onChange={handleChange}
+            required
+            min="0"
+            className="w-full px-4 py-2 border border-orange-200 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent outline-none"
+          />
         </div>
 
         {/* Categories */}
@@ -261,26 +250,7 @@ const AddProduct = () => {
           </div>
         </div>
 
-        {/* Sizes */}
-        <div>
-           <label className="block text-sm font-medium text-gray-700 mb-2">Available Sizes</label>
-           <div className="flex flex-wrap gap-2">
-             {availableSizes.map((size) => (
-               <button
-                 key={size}
-                 type="button"
-                 onClick={() => toggleSize(size)}
-                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                   formData.sizes.includes(size)
-                     ? "bg-pink-600 text-white"
-                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                 }`}
-               >
-                 {size}
-               </button>
-             ))}
-           </div>
-        </div>
+
 
         {/* Image Upload Section */}
         <div>

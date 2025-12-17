@@ -45,25 +45,32 @@ const Navbar = ({
   return (
     <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-orange-100 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-24">
           {/* Logo */}
           <div
-            className="flex items-center gap-2 cursor-pointer group"
+            className="flex items-center gap-3 cursor-pointer group"
             onClick={() => {
               if (!(isLoggedIn && user?.role === "admin")) {
                 navigate("/");
               }
             }}
           >
-            <div className="w-10 h-10 bg-gradient-to-tr from-orange-400 to-pink-500 rounded-full flex items-center justify-center text-white shadow-md group-hover:shadow-lg transition-all duration-500 transform group-hover:rotate-180">
-              <Icons.Sun className="w-6 h-6" />
+            {/* Decorative Icon */}
+            <div className="relative">
+              <div className="w-12 h-12 bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 rounded-full flex items-center justify-center shadow-lg shadow-pink-300/50 group-hover:shadow-xl group-hover:shadow-pink-400/60 transition-all duration-500 transform group-hover:rotate-12 group-hover:scale-110">
+                <Icons.Sparkles className="w-7 h-7 text-white" />
+              </div>
+              {/* Decorative ring */}
+              <div className="absolute inset-0 rounded-full border-2 border-pink-300 opacity-0 group-hover:opacity-100 group-hover:scale-125 transition-all duration-500"></div>
             </div>
-            <div>
-              <h1 className="font-serif text-2xl font-bold text-gray-900 tracking-tight transition-colors group-hover:text-pink-600">
-                Kanha Ki Chhav
+            
+            {/* Text Logo */}
+            <div className="flex flex-col">
+              <h1 className="font-serif text-3xl font-bold bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600 bg-clip-text text-transparent tracking-tight transition-all duration-300 group-hover:from-pink-500 group-hover:via-rose-400 group-hover:to-violet-500">
+                Priyanka's
               </h1>
-              <p className="text-[10px] text-pink-600 uppercase tracking-widest font-bold">
-                Divine Adornments
+              <p className="text-sm font-semibold text-orange-500 uppercase tracking-[0.2em] -mt-1 transition-colors duration-300 group-hover:text-pink-600">
+                Collection
               </p>
             </div>
           </div>
@@ -163,96 +170,148 @@ const Navbar = ({
                   onClick={() => {
                     setIsProfileOpen(!isProfileOpen);
                   }}
-                  className="cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 transition"
+                  className="cursor-pointer group relative flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-br from-pink-50 via-violet-50 to-orange-50 hover:from-pink-100 hover:via-violet-100 hover:to-orange-100 border border-pink-200/50 hover:border-pink-300 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
                 >
-                  {user.picture ? (
-                    <img
-                      src={user.picture}
-                      alt={user.name}
-                      className="w-8 h-8 rounded-full object-cover"
-                      onError={(e) => {
-                        // Fallback to initials if image fails to load
-                        e.target.style.display = "none";
-                        const fallbackDiv =
-                          e.target.parentElement?.querySelector(
-                            ".initials-avatar"
-                          );
-                        if (fallbackDiv) fallbackDiv.style.display = "flex";
-                      }}
-                    />
-                  ) : null}
-                  {!user.picture && (
-                    <div className="initials-avatar w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-violet-500 flex items-center justify-center text-white text-xs font-bold">
-                      {user.name
-                        ?.split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .toUpperCase()
-                        .slice(0, 2)}
-                    </div>
-                  )}
-                  {user.picture && (
-                    <div className="initials-avatar w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-violet-500 flex items-center justify-center text-white text-xs font-bold hidden">
-                      {user.name
-                        ?.split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .toUpperCase()
-                        .slice(0, 2)}
-                    </div>
-                  )}
+                  {/* Avatar with animated ring */}
+                  <div className="relative">
+                    {user.picture ? (
+                      <img
+                        src={user.picture}
+                        alt={user.name}
+                        className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-md"
+                        onError={(e) => {
+                          // Fallback to initials if image fails to load
+                          e.target.style.display = "none";
+                          const fallbackDiv =
+                            e.target.parentElement?.querySelector(
+                              ".initials-avatar"
+                            );
+                          if (fallbackDiv) fallbackDiv.style.display = "flex";
+                        }}
+                      />
+                    ) : null}
+                    {!user.picture && (
+                      <div className="initials-avatar w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white shadow-md">
+                        {user.name
+                          ?.split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                          .toUpperCase()
+                          .slice(0, 2)}
+                      </div>
+                    )}
+                    {user.picture && (
+                      <div className="initials-avatar w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white shadow-md hidden">
+                        {user.name
+                          ?.split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                          .toUpperCase()
+                          .slice(0, 2)}
+                      </div>
+                    )}
+                    {/* Animated ring on hover */}
+                    <div className="absolute inset-0 rounded-full border-2 border-pink-400 opacity-0 group-hover:opacity-100 scale-100 group-hover:scale-125 transition-all duration-500"></div>
+                    {/* Online status indicator */}
+                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full shadow-sm"></div>
+                  </div>
+                  
+                  {/* User name with chevron */}
+                  <div className="hidden md:flex items-center gap-1.5">
+                    <span className="text-sm font-semibold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
+                      {user.name?.split(" ")[0]}
+                    </span>
+                    <Icons.ChevronDown className={`w-4 h-4 text-gray-600 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
+                  </div>
                 </button>
                 {isProfileOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-50">
-                    <div className="p-3 border-b border-gray-100">
-                      <p className="text-sm font-medium text-gray-900">
-                        {user.name}
-                      </p>
-                      <p className="text-xs text-gray-500">{user.email}</p>
+                  <div className="absolute right-0 mt-3 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200/50 z-50 overflow-hidden animate-fadeInDown">
+                    {/* User Info Header with Gradient Background */}
+                    <div className="relative p-5 bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 text-white">
+                      <div className="absolute inset-0 bg-black/10"></div>
+                      <div className="relative flex items-center gap-3">
+                        {user.picture ? (
+                          <img
+                            src={user.picture}
+                            alt={user.name}
+                            className="w-12 h-12 rounded-full object-cover ring-4 ring-white/30 shadow-lg"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white text-lg font-bold ring-4 ring-white/30 shadow-lg">
+                            {user.name
+                              ?.split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .toUpperCase()
+                              .slice(0, 2)}
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold truncate drop-shadow-sm">
+                            {user.name}
+                          </p>
+                          <p className="text-xs text-white/90 truncate">{user.email}</p>
+                          {user?.role === "admin" && (
+                            <span className="inline-block mt-1 px-2 py-0.5 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-full">
+                              Admin
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    {user?.role === "admin" ? (
-                      <>
-                        <button
-                          onClick={() => {
-                            navigate("/admin?tab=overview");
-                            setIsProfileOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition"
-                        >
-                          Admin Dashboard
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          onClick={() => {
-                            navigate("/orders");
-                            setIsProfileOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition"
-                        >
-                          Orders
-                        </button>
-                        <button
-                          onClick={() => {
-                            navigate("/wishlist");
-                            setIsProfileOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition"
-                        >
-                          Wishlist
-                        </button>
-                      </>
-                    )}
-                    <button
-                      onClick={() => {
-                        logout();
-                        setIsProfileOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition border-t border-gray-100"
-                    >
-                      Logout
-                    </button>
+                    
+                    {/* Menu Items */}
+                    <div className="py-2">
+                      {user?.role === "admin" ? (
+                        <>
+                          
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => {
+                              navigate("/orders");
+                              setIsProfileOpen(false);
+                            }}
+                            className="w-full text-left px-5 py-3 text-sm font-medium text-gray-700 hover:bg-gradient-to-r hover:from-pink-50 hover:to-violet-50 transition-all duration-200 flex items-center gap-3 group"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                              <Icons.ShoppingBag className="w-4 h-4" />
+                            </div>
+                            <span>My Orders</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigate("/wishlist");
+                              setIsProfileOpen(false);
+                            }}
+                            className="w-full text-left px-5 py-3 text-sm font-medium text-gray-700 hover:bg-gradient-to-r hover:from-pink-50 hover:to-violet-50 transition-all duration-200 flex items-center gap-3 group"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                              <Icons.Heart className="w-4 h-4" />
+                            </div>
+                            <span>Wishlist</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    
+                    {/* Logout Button */}
+                    <div className="border-t border-gray-100 p-2">
+                      <button
+                        onClick={() => {
+                          logout();
+                          setIsProfileOpen(false);
+                          navigate("/");
+                        }}
+                        className="w-full text-left px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 flex items-center gap-3 group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <Icons.LogOut className="w-4 h-4" />
+                        </div>
+                        <span>Logout</span>
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

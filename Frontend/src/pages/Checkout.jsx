@@ -3,8 +3,10 @@ import Icons from "../data/Icons";
 import { api, orders, setAuthToken, addresses } from "../api";
 import { useEffect, useContext } from "react";
 import { UserContext } from "../context/UserContext";
+import { useNavigate } from "react-router-dom";
 
 const Checkout = ({ cart, clearCart }) => {
+  const navigate = useNavigate();
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -149,9 +151,20 @@ const Checkout = ({ cart, clearCart }) => {
                 console.log("Order created successfully:", orderRes);
                 setOrderId(data.orderId);
                 setIsOrderPlaced(true);
-                setTimeout(() => {
+                
+                // Clear cart from database and local state
+                try {
+                  const token = localStorage.getItem("token");
+                  if (token) {
+                    setAuthToken(token);
+                    await api.post("/cart/clear");
+                  }
                   clearCart();
-                }, 1500);
+                } catch (clearError) {
+                  console.error("Failed to clear cart:", clearError);
+                  // Still clear local cart even if API call fails
+                  clearCart();
+                }
               } catch (orderError) {
                 console.error("Order creation failed:", orderError);
                 const errorMsg = orderError?.response?.data?.message || orderError?.message || "Failed to create order";
@@ -183,13 +196,14 @@ const Checkout = ({ cart, clearCart }) => {
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600 animate-bounce">
             <Icons.CheckCircle className="w-10 h-10" />
           </div>
-          <h2 className="font-serif text-3xl font-bold text-gray-900 mb-2">Jai Shree Krishna!</h2>
-          <p className="text-lg text-pink-600 font-medium mb-4">Your order has been placed successfully.</p>
+          <h2 className="font-serif text-3xl font-bold text-gray-900 mb-2">Order Placed Successfully!</h2>
+          <p className="text-lg text-pink-600 font-medium mb-4">Thank you for your purchase.</p>
           <p className="text-gray-500 mb-8">
-            Thank you for choosing us for your Laddu Gopal's seva. We are preparing your order with love and devotion.
-            <br/><span className="text-sm mt-2 block">Order ID: #KG{orderId}</span>
+            We appreciate your order from Priyanka's Collection. Your handmade items are being prepared with love and care.
+            <br/><span className="text-sm mt-2 block">Order ID: #{orderId}</span>
           </p>
           <button 
+            onClick={() => navigate("/shop")}
             className="px-8 py-3 bg-pink-600 text-white rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 transition-all transform hover:scale-105"
           >
             Continue Shopping
@@ -215,7 +229,69 @@ const Checkout = ({ cart, clearCart }) => {
               </div>
               <h2 className="font-serif text-xl font-bold text-gray-900">Shipping Details</h2>
             </div>
-            {addressesList.length > 0 && (
+           
+            
+            <form id="checkout-form" onSubmit={handlePlaceOrder} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                <input required type="text" value={addr.name} onChange={(e)=>setAddr({...addr,name:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Enter your full name" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Street Address</label>
+                <input required type="text" value={addr.line1} onChange={(e)=>setAddr({...addr,line1:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="House no, Street name" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
+                <input required type="text" value={addr.city} onChange={(e)=>setAddr({...addr,city:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="City" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
+                <input required type="text" value={addr.state} onChange={(e)=>setAddr({...addr,state:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="State" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Pin Code</label>
+                <input required type="text" value={addr.postalCode} onChange={(e)=>setAddr({...addr,postalCode:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Pin Code" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                <input required type="tel" value={addr.phone} onChange={(e)=>setAddr({...addr,phone:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="+91 98765 43210" />
+              </div>
+              <div className="md:col-span-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    // Check for duplicate address
+                    const isDuplicate = addressesList.some(a => 
+                      a.name.toLowerCase().trim() === addr.name.toLowerCase().trim() &&
+                      a.line1.toLowerCase().trim() === addr.line1.toLowerCase().trim() &&
+                      a.city.toLowerCase().trim() === addr.city.toLowerCase().trim() &&
+                      a.state.toLowerCase().trim() === addr.state.toLowerCase().trim() &&
+                      a.postalCode.trim() === addr.postalCode.trim() &&
+                      a.phone.trim() === addr.phone.trim()
+                    );
+                    
+                    if (isDuplicate) {
+                      alert("This address is already saved!");
+                      return;
+                    }
+                    
+                    try {
+                      const res = await addresses.add({ ...addr });
+                      const updated = [res.data.address, ...addressesList];
+                      setAddressesList(updated);
+                      setSavedAddresses(updated);
+                      alert("Address saved successfully!");
+                    } catch (e) {
+                      console.error("Failed to save address", e);
+                      alert("Failed to save address. Please try again.");
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 text-sm font-medium transition-colors"
+                >
+                  Save Address
+                </button>
+              </div>
+               {addressesList.length > 0 && (
               <div className="mb-4 space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Saved Addresses</label>
                 {addressesList.map((a) => (
@@ -283,46 +359,6 @@ const Checkout = ({ cart, clearCart }) => {
                 ))}
               </div>
             )}
-            
-            <form id="checkout-form" onSubmit={handlePlaceOrder} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-                <input required type="text" value={addr.name} onChange={(e)=>setAddr({...addr,name:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Enter your full name" />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Street Address</label>
-                <input required type="text" value={addr.line1} onChange={(e)=>setAddr({...addr,line1:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="House no, Street name" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
-                <input required type="text" value={addr.city} onChange={(e)=>setAddr({...addr,city:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="City" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Pin Code</label>
-                <input required type="text" value={addr.postalCode} onChange={(e)=>setAddr({...addr,postalCode:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="Pin Code" />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-                <input required type="tel" value={addr.phone} onChange={(e)=>setAddr({...addr,phone:e.target.value})} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-shadow duration-300" placeholder="+91 98765 43210" />
-              </div>
-              <div className="md:col-span-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      const res = await addresses.add({ ...addr });
-                      const updated = [res.data.address, ...addressesList];
-                      setAddressesList(updated);
-                      setSavedAddresses(updated);
-                    } catch (e) {
-                      console.error("Failed to save address", e);
-                    }
-                  }}
-                  className="px-4 py-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 text-sm"
-                >
-                  Save Address
-                </button>
-              </div>
             </form>
           </div>
         </div>

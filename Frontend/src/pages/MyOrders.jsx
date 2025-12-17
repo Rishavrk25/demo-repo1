@@ -2,9 +2,12 @@ import { useEffect, useState, useContext } from "react";
 import { orders, setAuthToken } from "../api";
 import { UserContext } from "../context/UserContext";
 import Icons from "../data/Icons";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 const MyOrders = () => {
   const { isLoggedIn } = useContext(UserContext);
+  const navigate = useNavigate();
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,6 +45,15 @@ const MyOrders = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Back to Home Button */}
+      <button
+        onClick={() => navigate("/")}
+        className="group flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-pink-600 transition-all duration-300 mb-6 hover:gap-3"
+      >
+        <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+        <span>Back to Home</span>
+      </button>
+
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-serif text-3xl md:text-4xl text-gray-900">My Orders</h1>
         <button

@@ -55,35 +55,52 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeItem, refresh
                 className="flex gap-4 bg-white p-3 rounded-xl border border-gray-100 shadow-sm animate-fadeInUp"
                 style={{ animationDelay: `${idx * 50}ms` }}
               >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="w-20 h-20 object-cover rounded-lg bg-orange-50"
-                />
+                <div className="relative">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-20 h-20 object-cover rounded-lg bg-orange-50"
+                  />
+                  {/* Quantity Badge on Image */}
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-pink-600 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">
+                    {item.quantity}
+                  </div>
+                </div>
                 <div className="flex-1">
                   <h4 className="font-serif text-gray-800 line-clamp-1">
                     {item.name}
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
-                    {item.selectedSize && (
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">
-                        Size: {item.selectedSize}
+                  
+                  {/* Price and Quantity Controls */}
+                  <div className="flex items-center justify-between mt-2">
+                    <p className="text-pink-600 font-bold text-sm">
+                      ₹{item.price} × {item.quantity}
+                    </p>
+                    
+                    {/* Quantity Controls */}
+                    <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                      <button
+                        onClick={() => updateQuantity(item.cartItemId, -1)}
+                        disabled={item.quantity <= 1}
+                        className="w-6 h-6 flex items-center justify-center text-gray-600 hover:text-pink-600 hover:bg-white rounded transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-8 text-center text-sm font-semibold text-gray-800">
+                        {item.quantity}
                       </span>
-                    )}
-                    {item.selectedColor && (
-                      <span className="flex items-center gap-1">
-                        <span
-                          className="w-3 h-3 rounded-full border border-gray-200"
-                          style={{
-                            backgroundColor: item.selectedColor.toLowerCase(),
-                          }}
-                        ></span>
-                        {item.selectedColor}
-                      </span>
-                    )}
+                      <button
+                        onClick={() => updateQuantity(item.cartItemId, 1)}
+                        className="w-6 h-6 flex items-center justify-center text-gray-600 hover:text-pink-600 hover:bg-white rounded transition-all"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
-                  <p className="text-orange-600 font-bold text-sm mt-1">
-                    ₹{item.price}
+                  
+                  {/* Item Total */}
+                  <p className="text-gray-900 font-bold text-sm mt-1">
+                    Total: ₹{(item.price * item.quantity).toFixed(2)}
                   </p>
                 </div>
                 <button
@@ -116,7 +133,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeItem, refresh
                 onClose();
                 navigate("/checkout");
               }}
-              className="w-full bg-pink-600 text_white py-3 rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full bg-pink-600 text-white py-3 rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
             >
               Proceed to Checkout
             </button>

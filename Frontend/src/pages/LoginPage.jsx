@@ -6,6 +6,7 @@ import {
   Lock,
   Heart,
   ArrowRight,
+  ArrowLeft,
   Github,
   User,
 } from "lucide-react";
@@ -252,6 +253,15 @@ export default function LoginPage() {
 
       {/* Main Card - Reduced max-w-md to max-w-sm and p-8 to p-6 */}
       <div className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-6 relative z-10 transition-all duration-500 hover:shadow-pink-500/10">
+        {/* Back to Home Button */}
+        <button
+          onClick={() => navigate("/")}
+          className="group flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-pink-600 transition-all duration-300 mb-4 hover:gap-3"
+        >
+          <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+          <span>Back to Home</span>
+        </button>
+
         {/* Header Section - Reduced margins and icon size */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-tr from-pink-400 to-violet-500 text-white mb-3 shadow-lg shadow-pink-500/30 animate-bounce-slow">
@@ -396,7 +406,7 @@ export default function LoginPage() {
             </div>
 
             {/* Social Buttons */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <GoogleLoginButton
                 onSuccess={(user) => {
                   const dest =
@@ -407,10 +417,7 @@ export default function LoginPage() {
                   navigate(dest);
                 }}
               />
-              <Button variant="secondary">
-                <Github size={20} className="text-slate-800" />
-                <span className="text-sm">GitHub</span>
-              </Button>
+              
             </div>
           </>
         )}

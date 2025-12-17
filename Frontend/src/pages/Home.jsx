@@ -11,16 +11,14 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
 
   const navigate = useNavigate();
 
-  // Get newest products sorted by createdAt
+  // Get only bestseller products
+  const bestsellers = products 
+    ? products.filter(p => p.bestseller).slice(0, 4)
+    : [];
+
+  // Get only new arrival products
   const newArrivals = products 
-    ? [...products]
-        .sort((a, b) => {
-          // Sort by createdAt in descending order (newest first)
-          const dateA = new Date(a.createdAt || 0);
-          const dateB = new Date(b.createdAt || 0);
-          return dateB - dateA;
-        })
-        .slice(0, 4) // Get top 4 newest
+    ? products.filter(p => p.newArrival).slice(0, 4)
     : [];
 
   return (
@@ -47,11 +45,11 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                   <Icons.Star className="w-3 h-3 text-orange-500 animate-spin" fill="currentColor" />
                 </div>
                 <h1 className="font-serif text-5xl md:text-7xl font-medium text-gray-900 mb-6 leading-tight animate-fadeInUp delay-100">
-                  Adorn Your <br/>
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-600">Little Krishna</span>
+                  Beautify Your <br/>
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-600">Sacred Space</span>
                 </h1>
                 <p className="text-lg md:text-xl text-gray-600 max-w-2xl mb-10 leading-relaxed animate-fadeInUp delay-200">
-                  Discover our exclusive collection of Laddu Gopal Poshaks, crafted with the finest silks, intricate mirror work, and pure devotion for your home temple.
+                  Discover our exquisite collection of handmade torans, hanging, scented candles and decorative gift items, crafted with love, tradition, and intricate artistry for your home.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto animate-fadeInUp delay-300">
                   <button 
@@ -77,14 +75,14 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
 
             {/* Featured Categories */}
             <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <h2 className="font-serif text-3xl md:text-4xl text-center text-gray-900 mb-12 animate-fadeInUp">Collections by Occasion</h2>
+              <h2 className="font-serif text-3xl md:text-4xl text-center text-gray-900 mb-12 animate-fadeInUp">Our Handmade Collections</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {[
-                  { title: 'Janmashtami Special', img: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg?auto=compress&cs=tinysrgb&w=600', color: 'from-yellow-400 to-orange-500' },
-                  { title: 'Daily Cotton Seva', img: 'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=600', color: 'from-blue-400 to-teal-500' },
-                  { title: 'Winter Woolen Sets', img: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg?auto=compress&cs=tinysrgb&w=600', color: 'from-pink-400 to-rose-500' }
+                  { title: 'Traditional Torans', img: '/images/image1.jpeg', color: 'from-yellow-400 to-orange-500' },
+                  { title: 'Scented Candles', img: '/images/image3.webp', color: 'from-blue-400 to-teal-500' },
+                  { title: 'Decorative Gifts', img: '/images/hamper.jpeg', color: 'from-pink-400 to-rose-500' }
                 ].map((item, idx) => (
-                  <div key={idx} onClick={() => navigate('/shop')} className="group cursor-pointer relative rounded-2xl overflow-hidden h-80 shadow-md animate-fadeInUp" style={{ animationDelay: `${idx * 150}ms` }}>
+                  <div key={idx} onClick={() => { navigate('/shop'); window.scrollTo(0, 0); }} className="group cursor-pointer relative rounded-2xl overflow-hidden h-80 shadow-md animate-fadeInUp" style={{ animationDelay: `${idx * 150}ms` }}>
                     <img src={item.img} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                     <div className={`absolute inset-0 bg-gradient-to-t ${item.color} opacity-0 group-hover:opacity-40 transition-opacity duration-500`}></div>
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-500"></div>
@@ -104,8 +102,8 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-end mb-12 animate-fadeIn">
                   <div>
-                    <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Devotee Favorites</h2>
-                    <p className="text-gray-500">Most loved designs for your deity</p>
+                    <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Customer Favorites</h2>
+                    <p className="text-gray-500">Most loved handcrafted designs</p>
                   </div>
                   <button onClick={() => navigate('/shop')} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
                     View All <Icons.ChevronRight className="w-4 h-4" />
@@ -113,7 +111,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {products && products.slice(0, 4).map((product, i) => (
+                  {bestsellers && bestsellers.map((product, i) => (
                     <div key={product.id} className="animate-fadeInUp" style={{ animationDelay: `${i * 100}ms` }}>
                       <ProductCard product={product} />
                     </div>
@@ -127,16 +125,8 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
             </section>
 
             {/* New Arrivals */}
-            <section id="new-arrivals" className="relative py-20 overflow-hidden">
-              {/* Gradient Background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-pink-50 via-violet-50 to-orange-50"></div>
-              
-              {/* Decorative Elements */}
-              <div className="absolute top-10 left-10 w-32 h-32 bg-pink-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-              <div className="absolute top-20 right-10 w-32 h-32 bg-violet-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-              <div className="absolute -bottom-8 left-1/2 w-32 h-32 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-
-              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <section id="new-arrivals" className="bg-white py-20 border-y border-orange-50">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-end mb-12 animate-fadeIn">
                   <div>
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-violet-600 text-white text-xs font-bold mb-3 shadow-lg animate-pulse">
@@ -144,7 +134,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                       NEW
                     </div>
                     <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Fresh Arrivals</h2>
-                    <p className="text-gray-600">Just added to our divine collection</p>
+                    <p className="text-gray-600">Just added to our handmade collection</p>
                   </div>
                   <button 
                     onClick={() => navigate('/shop')} 
