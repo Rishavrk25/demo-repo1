@@ -1,5 +1,6 @@
 # Environment Variables
 .env
+Backend/.env
 .env.local
 .env.development.local
 .env.test.local
@@ -9,6 +10,7 @@
 node_modules/
 Backend/node_modules/
 Frontend/node_modules/
+Frontend/public/images/Google Search_files/
 
 # Build outputs
 dist/
