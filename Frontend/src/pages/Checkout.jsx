@@ -62,14 +62,16 @@ const Checkout = ({ cart, clearCart }) => {
         }
         
         // Fetch current product stock
-        const response = await fetch(`${API_BASE_URL}/products/${productId}`);
-        if (!response.ok) {
-          alert(`Could not verify stock for: ${item.name}`);
-          return;
-        }
+        // const response = await fetch(`${API_BASE_URL}/products/${productId}`);
+        // if (!response.ok) {
+        //   alert(`Could not verify stock for: ${item.name}`);
+        //   return;
+        // }
         
-        const productData = await response.json();
-        const product = productData.product;
+        // const productData = await response.json();
+        // const product = productData.product;
+        const response = await api.get(`/products/${productId}`);
+        const product = response.data.product;
         
         if (!product || !product.stock || product.stock === 0) {
           alert(`"${item.name}" is currently out of stock. Please remove it from your cart.`);
@@ -371,7 +373,7 @@ const Checkout = ({ cart, clearCart }) => {
             
             <div className="space-y-4 mb-6 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
               {cart.map((item) => (
-                <div key={item.id} className="flex gap-4">
+                <div key={item.productId || item._id || item.id} className="flex gap-4">
                   <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
                     <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                   </div>
