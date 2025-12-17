@@ -51,7 +51,7 @@ export function UserProvider({ children }) {
     try {
       // Use query parameter instead of path parameter to avoid URL encoding issues
       const response = await fetch(
-        `http://localhost:8080/users/data?email=${encodeURIComponent(
+        `https://priyankas-collection.onrender.com/users/data?email=${encodeURIComponent(
           userEmail
         )}`
       );

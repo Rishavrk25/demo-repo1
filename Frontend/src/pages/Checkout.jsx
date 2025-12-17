@@ -61,7 +61,7 @@ const Checkout = ({ cart, clearCart }) => {
         }
         
         // Fetch current product stock
-        const response = await fetch(`http://localhost:8080/products/${productId}`);
+        const response = await fetch(`https://priyankas-collection.onrender.com/products/${productId}`);
         if (!response.ok) {
           alert(`Could not verify stock for: ${item.name}`);
           return;

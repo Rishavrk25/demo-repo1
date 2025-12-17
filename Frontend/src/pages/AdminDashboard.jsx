@@ -33,11 +33,11 @@ export default function AdminDashboard() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
         const [ovRes, usRes, orRes, adRes, msgRes] = await Promise.all([
-          fetch("http://localhost:8080/admin/overview", { headers }),
-          fetch("http://localhost:8080/admin/users", { headers }),
-          fetch("http://localhost:8080/admin/orders", { headers }),
-          fetch("http://localhost:8080/admin/addresses", { headers }),
-          fetch("http://localhost:8080/contact/all", { headers }),
+          fetch("https://priyankas-collection.onrender.com/admin/overview", { headers }),
+          fetch("https://priyankas-collection.onrender.com/admin/users", { headers }),
+          fetch("https://priyankas-collection.onrender.com/admin/orders", { headers }),
+          fetch("https://priyankas-collection.onrender.com/admin/addresses", { headers }),
+          fetch("https://priyankas-collection.onrender.com/contact/all", { headers }),
         ]);
         const ov = await ovRes.json();
         const us = await usRes.json();
@@ -63,7 +63,7 @@ export default function AdminDashboard() {
 
   const changeRole = async (id, role) => {
     try {
-      const res = await fetch(`http://localhost:8080/admin/users/${id}/role`, {
+      const res = await fetch(`https://priyankas-collection.onrender.com/admin/users/${id}/role`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -85,7 +85,7 @@ export default function AdminDashboard() {
   const changeOrderStatus = async (id, status) => {
     try {
       const res = await fetch(
-        `http://localhost:8080/admin/orders/${id}/status`,
+        `https://priyankas-collection.onrender.com/admin/orders/${id}/status`,
         {
           method: "PATCH",
           headers: {
@@ -108,7 +108,7 @@ export default function AdminDashboard() {
 
   const deleteAddressAdmin = async (id) => {
     try {
-      const res = await fetch(`http://localhost:8080/admin/addresses/${id}`, {
+      const res = await fetch(`https://priyankas-collection.onrender.com/admin/addresses/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
 
   const makeDefaultAdmin = async (id, userId) => {
     try {
-      const res = await fetch(`http://localhost:8080/admin/addresses/${id}/default`, {
+      const res = await fetch(`https://priyankas-collection.onrender.com/admin/addresses/${id}/default`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -187,10 +187,10 @@ export default function AdminDashboard() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const [ovRes, usRes, orRes, adRes] = await Promise.all([
-        fetch("http://localhost:8080/admin/overview", { headers }),
-        fetch("http://localhost:8080/admin/users", { headers }),
-        fetch("http://localhost:8080/admin/orders", { headers }),
-        fetch("http://localhost:8080/admin/addresses", { headers }),
+        fetch("https://priyankas-collection.onrender.com/admin/overview", { headers }),
+        fetch("https://priyankas-collection.onrender.com/admin/users", { headers }),
+        fetch("https://priyankas-collection.onrender.com/admin/orders", { headers }),
+        fetch("https://priyankas-collection.onrender.com/admin/addresses", { headers }),
       ]);
       const ov = await ovRes.json();
       const us = await usRes.json();
@@ -286,7 +286,7 @@ export default function AdminDashboard() {
                                 if (!window.confirm(`Are you sure you want to delete user ${u.name || u.email}?`)) return;
                                 try {
                                   const token = localStorage.getItem("token");
-                                  await fetch(`http://localhost:8080/admin/users/${u._id}`, {
+                                  await fetch(`https://priyankas-collection.onrender.com/admin/users/${u._id}`, {
                                     method: "DELETE",
                                     headers: { Authorization: `Bearer ${token}` },
                                   });
@@ -572,7 +572,7 @@ export default function AdminDashboard() {
                               onChange={async (e) => {
                                 try {
                                   const token = localStorage.getItem("token");
-                                  await fetch(`http://localhost:8080/contact/${msg._id}/status`, {
+                                  await fetch(`https://priyankas-collection.onrender.com/contact/${msg._id}/status`, {
                                     method: "PATCH",
                                     headers: {
                                       "Content-Type": "application/json",
@@ -597,7 +597,7 @@ export default function AdminDashboard() {
                                 if (!window.confirm("Delete this message?")) return;
                                 try {
                                   const token = localStorage.getItem("token");
-                                  await fetch(`http://localhost:8080/contact/${msg._id}`, {
+                                  await fetch(`https://priyankas-collection.onrender.com/contact/${msg._id}`, {
                                     method: "DELETE",
                                     headers: { Authorization: `Bearer ${token}` },
                                   });

@@ -32,7 +32,7 @@ const Contact = () => {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       const response = await axios.post(
-        'http://localhost:8080/contact/submit',
+        'https://priyankas-collection.onrender.com/contact/submit',
         formData,
         { headers }
       );

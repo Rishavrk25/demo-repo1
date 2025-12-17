@@ -118,7 +118,7 @@ const AddProduct = () => {
       );
 
       // Upload images to Cloudinary
-      const uploadResponse = await fetch("http://localhost:8080/upload/multiple", {
+      const uploadResponse = await fetch("https://priyankas-collection.onrender.com/upload/multiple", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

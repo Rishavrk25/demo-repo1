@@ -166,7 +166,7 @@ export default function LoginPage() {
       const endpoint = isAdminLogin ? "/admin/login" : isLogin ? "/auth/login" : "/auth/signup";
       const payload = isAdminLogin ? { email, password } : isLogin ? { email, password } : { name, email, password };
 
-      const response = await fetch(`http://localhost:8080${endpoint}`, {
+      const response = await fetch(`https://priyankas-collection.onrender.com${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

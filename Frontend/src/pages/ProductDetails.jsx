@@ -97,7 +97,7 @@ const handleAddToCart = async () => {
   };
 
   try {
-    const res = await fetch("http://localhost:8080/cart/add", {
+    const res = await fetch("https://priyankas-collection.onrender.com/cart/add", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
