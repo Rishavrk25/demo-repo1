@@ -105,7 +105,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                     <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Customer Favorites</h2>
                     <p className="text-gray-500">Most loved handcrafted designs</p>
                   </div>
-                  <button onClick={() => navigate('/shop')} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
+                  <button onClick={() => {navigate('/shop'); window.scrollTo(0, 0);}} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
                     View All <Icons.ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -137,7 +137,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                     <p className="text-gray-600">Just added to our handmade collection</p>
                   </div>
                   <button 
-                    onClick={() => navigate('/shop')} 
+                    onClick={() => {navigate('/shop'); window.scrollTo(0, 0);}} 
                     className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-medium rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105"
                   >
                     View All <Icons.ChevronRight className="w-4 h-4" />
