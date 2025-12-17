@@ -53,7 +53,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto animate-fadeInUp delay-300">
                   <button 
-                    onClick={() => {navigate('/shop'); window.scrollTo(0, 0);}}
+                    onClick={() => navigate('/shop')}
                     className="px-8 py-4 bg-pink-600 text-white rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2"
                   >
                     Shop Now <Icons.ChevronRight className="w-4 h-4" />
@@ -82,7 +82,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                   { title: 'Scented Candles', img: '/images/image3.webp', color: 'from-blue-400 to-teal-500' },
                   { title: 'Decorative Gifts', img: '/images/hamper.jpeg', color: 'from-pink-400 to-rose-500' }
                 ].map((item, idx) => (
-                  <div key={idx} onClick={() => { navigate('/shop'); window.scrollTo(0, 0); }} className="group cursor-pointer relative rounded-2xl overflow-hidden h-80 shadow-md animate-fadeInUp" style={{ animationDelay: `${idx * 150}ms` }}>
+                  <div key={idx} onClick={() => navigate('/shop')} className="group cursor-pointer relative rounded-2xl overflow-hidden h-80 shadow-md animate-fadeInUp" style={{ animationDelay: `${idx * 150}ms` }}>
                     <img src={item.img} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                     <div className={`absolute inset-0 bg-gradient-to-t ${item.color} opacity-0 group-hover:opacity-40 transition-opacity duration-500`}></div>
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-500"></div>
@@ -105,7 +105,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                     <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Customer Favorites</h2>
                     <p className="text-gray-500">Most loved handcrafted designs</p>
                   </div>
-                  <button onClick={() => {navigate('/shop'); window.scrollTo(0, 0);}} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
+                  <button onClick={() => navigate('/shop')} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
                     View All <Icons.ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -137,7 +137,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                     <p className="text-gray-600">Just added to our handmade collection</p>
                   </div>
                   <button 
-                    onClick={() => {navigate('/shop'); window.scrollTo(0, 0);}} 
+                    onClick={() => navigate('/shop')} 
                     className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-medium rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105"
                   >
                     View All <Icons.ChevronRight className="w-4 h-4" />

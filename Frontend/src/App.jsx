@@ -20,6 +20,7 @@ import Wishlist from "./pages/Wishlist";
 import AdminDashboard from "./pages/AdminDashboard";
 import AddProduct from "./pages/AddProduct";
 import ProductList from "./pages/ProductList";
+import ScrollToTop from "./components/ScrollToTop";
 import { cart as cartApi, setAuthToken, products as productsApi } from "./api"; // Added productsApi
 
 // --- Main App Component ---
@@ -214,6 +215,7 @@ export default function App() {
   return (
     <UserProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <div className="min-h-screen bg-[#FFFBF7] font-sans selection:bg-pink-100 selection:text-pink-900 overflow-x-hidden">
           {/* --- Global Animations Styles --- */}
           <style>{`
