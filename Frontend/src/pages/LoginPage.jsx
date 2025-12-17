@@ -186,8 +186,8 @@ export default function LoginPage() {
       localStorage.setItem("user", JSON.stringify(data.user));
 
       // Debug log
-      console.log("Auth response user:", data.user);
-      console.log("Picture URL:", data.user?.picture);
+      // console.log("Auth response user:", data.user);
+      // console.log("Picture URL:", data.user?.picture);
 
       // Update UserContext
       setUser(data.user);

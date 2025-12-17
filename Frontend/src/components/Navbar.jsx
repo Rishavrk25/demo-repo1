@@ -45,10 +45,10 @@ const Navbar = ({
   return (
     <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-orange-100 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-24">
+        <div className="flex justify-between items-center h-20 sm:h-24">
           {/* Logo */}
           <div
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group"
             onClick={() => {
               if (!(isLoggedIn && user?.role === "admin")) {
                 navigate("/");
@@ -57,8 +57,8 @@ const Navbar = ({
           >
             {/* Decorative Icon */}
             <div className="relative">
-              <div className="w-12 h-12 bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 rounded-full flex items-center justify-center shadow-lg shadow-pink-300/50 group-hover:shadow-xl group-hover:shadow-pink-400/60 transition-all duration-500 transform group-hover:rotate-12 group-hover:scale-110">
-                <Icons.Sparkles className="w-7 h-7 text-white" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 rounded-full flex items-center justify-center shadow-lg shadow-pink-300/50 group-hover:shadow-xl group-hover:shadow-pink-400/60 transition-all duration-500 transform group-hover:rotate-12 group-hover:scale-110">
+                <Icons.Sparkles className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
               </div>
               {/* Decorative ring */}
               <div className="absolute inset-0 rounded-full border-2 border-pink-300 opacity-0 group-hover:opacity-100 group-hover:scale-125 transition-all duration-500"></div>
@@ -66,17 +66,17 @@ const Navbar = ({
             
             {/* Text Logo */}
             <div className="flex flex-col">
-              <h1 className="font-serif text-3xl font-bold bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600 bg-clip-text text-transparent tracking-tight transition-all duration-300 group-hover:from-pink-500 group-hover:via-rose-400 group-hover:to-violet-500">
+              <h1 className="font-serif text-xl sm:text-2xl md:text-3xl font-bold bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600 bg-clip-text text-transparent tracking-tight transition-all duration-300 group-hover:from-pink-500 group-hover:via-rose-400 group-hover:to-violet-500">
                 Priyanka's
               </h1>
-              <p className="text-sm font-semibold text-orange-500 uppercase tracking-[0.2em] -mt-1 transition-colors duration-300 group-hover:text-pink-600">
+              <p className="text-[10px] sm:text-xs font-semibold text-orange-500 uppercase tracking-[0.2em] -mt-1 transition-colors duration-300 group-hover:text-pink-600">
                 Collection
               </p>
             </div>
           </div>
 
-          {/* Desktop Nav */}
-          <div className="flex items-center space-x-6">
+          {/* Desktop Nav - Hidden on mobile */}
+          <div className="hidden md:flex items-center space-x-4 lg:space-x-6">
             {!(isLoggedIn && user?.role === "admin") && (
               <button
                 onClick={() => navigate("/")}
@@ -146,16 +146,16 @@ const Navbar = ({
           </div>
 
           {/* Icons & Auth */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             {/* Shopping Cart - Hidden for Admin */}
             {!(isLoggedIn && user?.role === "admin") && (
               <button
                 className="cursor-pointer relative p-2 text-gray-600 hover:text-pink-600 transition-colors duration-300 transform hover:scale-110"
                 onClick={() => setIsCartOpen(true)}
               >
-                <Icons.ShoppingBag className="w-6 h-6" />
+                <Icons.ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
                 {totalItems > 0 && (
-                  <span className="absolute top-0 right-0 w-5 h-5 bg-orange-500 text-white text-xs flex items-center justify-center rounded-full font-bold shadow-sm animate-scaleIn">
+                  <span className="absolute top-0 right-0 w-4 h-4 sm:w-5 sm:h-5 bg-orange-500 text-white text-[10px] sm:text-xs flex items-center justify-center rounded-full font-bold shadow-sm animate-scaleIn">
                     {totalItems}
                   </span>
                 )}
@@ -170,7 +170,7 @@ const Navbar = ({
                   onClick={() => {
                     setIsProfileOpen(!isProfileOpen);
                   }}
-                  className="cursor-pointer group relative flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-br from-pink-50 via-violet-50 to-orange-50 hover:from-pink-100 hover:via-violet-100 hover:to-orange-100 border border-pink-200/50 hover:border-pink-300 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
+                  className="cursor-pointer group relative flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-br from-pink-50 via-violet-50 to-orange-50 hover:from-pink-100 hover:via-violet-100 hover:to-orange-100 border border-pink-200/50 hover:border-pink-300 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
                 >
                   {/* Avatar with animated ring */}
                   <div className="relative">
@@ -178,7 +178,7 @@ const Navbar = ({
                       <img
                         src={user.picture}
                         alt={user.name}
-                        className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-md"
+                        className="w-7 h-7 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white shadow-md"
                         onError={(e) => {
                           // Fallback to initials if image fails to load
                           e.target.style.display = "none";
@@ -191,7 +191,7 @@ const Navbar = ({
                       />
                     ) : null}
                     {!user.picture && (
-                      <div className="initials-avatar w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white shadow-md">
+                      <div className="initials-avatar w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 flex items-center justify-center text-white text-xs sm:text-sm font-bold ring-2 ring-white shadow-md">
                         {user.name
                           ?.split(" ")
                           .map((n) => n[0])
@@ -201,7 +201,7 @@ const Navbar = ({
                       </div>
                     )}
                     {user.picture && (
-                      <div className="initials-avatar w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white shadow-md hidden">
+                      <div className="initials-avatar w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 flex items-center justify-center text-white text-xs sm:text-sm font-bold ring-2 ring-white shadow-md hidden">
                         {user.name
                           ?.split(" ")
                           .map((n) => n[0])
@@ -213,7 +213,7 @@ const Navbar = ({
                     {/* Animated ring on hover */}
                     <div className="absolute inset-0 rounded-full border-2 border-pink-400 opacity-0 group-hover:opacity-100 scale-100 group-hover:scale-125 transition-all duration-500"></div>
                     {/* Online status indicator */}
-                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full shadow-sm"></div>
+                    <div className="absolute bottom-0 right-0 w-2 h-2 sm:w-3 sm:h-3 bg-green-500 border-2 border-white rounded-full shadow-sm"></div>
                   </div>
                   
                   {/* User name with chevron */}
@@ -225,7 +225,7 @@ const Navbar = ({
                   </div>
                 </button>
                 {isProfileOpen && (
-                  <div className="absolute right-0 mt-3 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200/50 z-50 overflow-hidden animate-fadeInDown">
+                  <div className="absolute right-0 mt-3 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200/50 z-50 overflow-hidden animate-fadeInDown" style={{ right: '-2rem' }}>
                     {/* User Info Header with Gradient Background */}
                     <div className="relative p-5 bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 text-white">
                       <div className="absolute inset-0 bg-black/10"></div>
@@ -317,7 +317,7 @@ const Navbar = ({
               </div>
             ) : (
               <button
-                className="hidden md:block px-6 py-2.5 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105"
+                className="hidden md:block px-4 sm:px-6 py-2 sm:py-2.5 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105 text-sm"
                 onClick={() => navigate("/login")}
               >
                 Login
@@ -397,7 +397,15 @@ const Navbar = ({
             )}
             {!isLoggedIn && (
               <div className="pt-2">
-                <GoogleLoginButton />
+                <button
+                  onClick={() => {
+                    navigate("/login");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full px-6 py-3 bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-300/50 hover:shadow-xl hover:shadow-pink-400/50 transition-all duration-300 transform hover:scale-105"
+                >
+                  Login
+                </button>
               </div>
             )}
           </div>

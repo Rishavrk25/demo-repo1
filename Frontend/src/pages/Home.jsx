@@ -38,23 +38,24 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                  </div>
                ))}
 
-              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 flex flex-col items-center text-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 backdrop-blur border border-orange-200 text-orange-800 text-sm font-medium mb-6 animate-fadeInDown">
+              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-32 flex flex-col items-center text-center">
+                <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/50 backdrop-blur border border-orange-200 text-orange-800 text-xs sm:text-sm font-medium mb-4 sm:mb-6 animate-fadeInDown">
                   <Icons.Star className="w-3 h-3 text-orange-500 animate-spin" fill="currentColor" />
-                  Handcrafted with Love & Devotion
+                  <span className="hidden sm:inline">Handcrafted with Love & Devotion</span>
+                  <span className="sm:hidden">Handcrafted with Love</span>
                   <Icons.Star className="w-3 h-3 text-orange-500 animate-spin" fill="currentColor" />
                 </div>
-                <h1 className="font-serif text-5xl md:text-7xl font-medium text-gray-900 mb-6 leading-tight animate-fadeInUp delay-100">
+                <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-medium text-gray-900 mb-4 sm:mb-6 leading-tight animate-fadeInUp delay-100">
                   Beautify Your <br/>
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-600">Sacred Space</span>
                 </h1>
-                <p className="text-lg md:text-xl text-gray-600 max-w-2xl mb-10 leading-relaxed animate-fadeInUp delay-200">
+                <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mb-6 sm:mb-8 md:mb-10 leading-relaxed animate-fadeInUp delay-200 px-4">
                   Discover our exquisite collection of handmade torans, hanging, scented candles and decorative gift items, crafted with love, tradition, and intricate artistry for your home.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto animate-fadeInUp delay-300">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto px-4 sm:px-0 animate-fadeInUp delay-300">
                   <button 
                     onClick={() => navigate('/shop')}
-                    className="px-8 py-4 bg-pink-600 text-white rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2"
+                    className="px-6 sm:px-8 py-3 sm:py-4 bg-pink-600 text-white rounded-xl font-medium shadow-lg shadow-pink-200 hover:bg-pink-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
                   >
                     Shop Now <Icons.ChevronRight className="w-4 h-4" />
                   </button>
@@ -65,7 +66,7 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
                         newArrivalsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }
                     }}
-                    className="px-8 py-4 bg-white/80 text-gray-700 border border-gray-200 rounded-xl font-medium hover:bg-gray-50 hover:text-pink-600 transition-all duration-300 hover:border-pink-200"
+                    className="px-6 sm:px-8 py-3 sm:py-4 bg-white/80 text-gray-700 border border-gray-200 rounded-xl font-medium hover:bg-gray-50 hover:text-pink-600 transition-all duration-300 hover:border-pink-200 text-sm sm:text-base"
                   >
                     View New Arrivals
                   </button>
@@ -74,21 +75,21 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
             </header>
 
             {/* Featured Categories */}
-            <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <h2 className="font-serif text-3xl md:text-4xl text-center text-gray-900 mb-12 animate-fadeInUp">Our Handmade Collections</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <section className="py-12 sm:py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-center text-gray-900 mb-8 sm:mb-10 md:mb-12 animate-fadeInUp">Our Handmade Collections</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
                 {[
                   { title: 'Traditional Torans', img: '/images/image1.jpeg', color: 'from-yellow-400 to-orange-500' },
                   { title: 'Scented Candles', img: '/images/image3.webp', color: 'from-blue-400 to-teal-500' },
                   { title: 'Decorative Gifts', img: '/images/hamper.jpeg', color: 'from-pink-400 to-rose-500' }
                 ].map((item, idx) => (
-                  <div key={idx} onClick={() => navigate('/shop')} className="group cursor-pointer relative rounded-2xl overflow-hidden h-80 shadow-md animate-fadeInUp" style={{ animationDelay: `${idx * 150}ms` }}>
+                  <div key={idx} onClick={() => navigate('/shop')} className="group cursor-pointer relative rounded-2xl overflow-hidden h-64 sm:h-72 md:h-80 shadow-md animate-fadeInUp" style={{ animationDelay: `${idx * 150}ms` }}>
                     <img src={item.img} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                     <div className={`absolute inset-0 bg-gradient-to-t ${item.color} opacity-0 group-hover:opacity-40 transition-opacity duration-500`}></div>
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-500"></div>
-                    <div className="absolute bottom-0 left-0 right-0 p-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
-                      <h3 className="font-serif text-2xl font-medium mb-1">{item.title}</h3>
-                      <p className="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center gap-1">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+                      <h3 className="font-serif text-xl sm:text-2xl font-medium mb-1">{item.title}</h3>
+                      <p className="text-xs sm:text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center gap-1">
                         Explore <Icons.ChevronRight className="w-4 h-4" />
                       </p>
                     </div>

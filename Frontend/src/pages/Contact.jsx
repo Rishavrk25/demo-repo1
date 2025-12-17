@@ -58,13 +58,13 @@ const Contact = () => {
 
   return (
     <div>
-            <div className="bg-orange-50 py-16 text-center px-4 animate-fadeIn">
-              <h1 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4 animate-fadeInDown">Get in Touch</h1>
-              <p className="text-gray-600 max-w-2xl mx-auto text-lg animate-fadeInUp delay-100">Have a question or a custom request? We are here to serve you.</p>
+            <div className="bg-orange-50 py-12 sm:py-14 md:py-16 text-center px-4 animate-fadeIn">
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-gray-900 mb-3 sm:mb-4 animate-fadeInDown">Get in Touch</h1>
+              <p className="text-gray-600 max-w-2xl mx-auto text-base sm:text-lg animate-fadeInUp delay-100">Have a question or a custom request? We are here to serve you.</p>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 md:py-16">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 md:gap-16">
                 
                 {/* Contact Form */}
                 <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 animate-fadeInLeft">

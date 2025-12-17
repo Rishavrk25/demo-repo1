@@ -143,9 +143,9 @@ const handleAddToCart = async () => {
         </button>
 
         <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
-          <div className="grid grid-cols-1 md:grid-cols-2 h-[90vh]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[600px] lg:h-[90vh]">
             {/* Image Gallery Section */}
-            <div className="min-h-[500px] md:min-h-[600px] relative bg-gray-100 flex flex-col">
+            <div className="min-h-[400px] sm:min-h-[500px] lg:min-h-[600px] relative bg-gray-100 flex flex-col">
               {/* Main Image Display */}
               <div className="flex-1 relative overflow-hidden">
                 <img 
@@ -163,7 +163,7 @@ const handleAddToCart = async () => {
                 
                 {/* Image Counter Badge */}
                 {product.images && product.images.length > 1 && (
-                  <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-medium">
+                  <div className="absolute top-3 sm:top-4 right-3 sm:right-4 bg-black/60 backdrop-blur-sm text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium">
                     {selectedImageIndex + 1} / {product.images.length}
                   </div>
                 )}
@@ -171,13 +171,13 @@ const handleAddToCart = async () => {
 
               {/* Thumbnail Gallery */}
               {product.images && product.images.length > 1 && (
-                <div className="bg-white/95 backdrop-blur-sm p-4 border-t border-gray-200">
-                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <div className="bg-white/95 backdrop-blur-sm p-3 sm:p-4 border-t border-gray-200">
+                  <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                     {product.images.map((image, index) => (
                       <button
                         key={index}
                         onClick={() => setSelectedImageIndex(index)}
-                        className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 transform hover:scale-105 ${
+                        className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 transform hover:scale-105 ${
                           selectedImageIndex === index 
                             ? 'border-pink-600 ring-2 ring-pink-200 scale-105' 
                             : 'border-gray-200 hover:border-pink-300'
@@ -200,19 +200,19 @@ const handleAddToCart = async () => {
             </div>
 
             {/* Details Section */}
-            <div className="p-6 md:p-8 flex flex-col">
+            <div className="p-4 sm:p-6 lg:p-8 flex flex-col">
               <div className="mb-4">
-                <span className="inline-block px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-bold tracking-wide uppercase mb-2">
+                <span className="inline-block px-2 sm:px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-bold tracking-wide uppercase mb-2">
                   {product.mainCategory} • {product.category}
                 </span>
-                <h1 className="font-serif text-3xl text-gray-900 mb-2">{product.name}</h1>
-                <div className="flex items-center gap-3 mb-3">
-                  <p className="text-2xl font-bold text-gray-900">₹{product.price}</p>
-                  <div className="flex items-center gap-1 text-amber-400 font-bold text-sm bg-amber-50 px-2 py-1 rounded-md">
-                    <Star className="w-4 h-4 fill-current" />
+                <h1 className="font-serif text-2xl sm:text-3xl text-gray-900 mb-2">{product.name}</h1>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3">
+                  <p className="text-xl sm:text-2xl font-bold text-gray-900">₹{product.price}</p>
+                  <div className="flex items-center gap-1 text-amber-400 font-bold text-xs sm:text-sm bg-amber-50 px-2 py-1 rounded-md">
+                    <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-current" />
                     {product.rating || "4.8"} (124 reviews)
                   </div>
-                  <div className={`px-3 py-1 rounded-md text-xs font-bold ${
+                  <div className={`px-2 sm:px-3 py-1 rounded-md text-xs font-bold ${
                     product.stock > 10 ? 'bg-green-100 text-green-700' : 
                     product.stock > 0 ? 'bg-orange-100 text-orange-700' : 
                     'bg-red-100 text-red-700'
@@ -233,16 +233,16 @@ const handleAddToCart = async () => {
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Add gift message or special instructions..."
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 outline-none text-sm transition-all resize-none h-24 bg-gray-50 focus:bg-white"
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 outline-none text-sm transition-all resize-none h-20 sm:h-24 bg-gray-50 focus:bg-white"
                   />
                 </div>
 
                 {/* Quantity & Action */}
-                <div className="flex flex-col sm:flex-row gap-4 pt-4 border-t border-gray-100">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 border-t border-gray-100">
                   <div className="flex items-center bg-gray-50 rounded-xl border border-gray-200 w-fit">
                     <button 
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="p-3 text-gray-500 hover:text-gray-900 transition-colors"
+                      className="p-2 sm:p-3 text-gray-500 hover:text-gray-900 transition-colors"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -250,7 +250,7 @@ const handleAddToCart = async () => {
                     <button 
                       onClick={() => setQuantity(Math.min(product.stock || 1, quantity + 1))}
                       disabled={quantity >= (product.stock || 1)}
-                      className="p-3 text-gray-500 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-2 sm:p-3 text-gray-500 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -263,19 +263,20 @@ const handleAddToCart = async () => {
                           setIsCartOpen(true);
                         }
                       }}
-                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-green-200 hover:shadow-green-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-500 text-white font-bold py-3 sm:py-3.5 px-6 sm:px-8 rounded-xl shadow-lg shadow-green-200 hover:shadow-green-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
                     >
-                      <CheckCircle className="w-5 h-5" />
+                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                       Go to Cart
                     </button>
                   ) : (
                     <button 
                       onClick={handleAddToCart}
                       disabled={!product.stock || product.stock === 0}
-                      className="flex-1 bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-pink-200 hover:shadow-pink-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                      className="flex-1 bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-3 sm:py-3.5 px-6 sm:px-8 rounded-xl shadow-lg shadow-pink-200 hover:shadow-pink-300 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
-                      <ShoppingBag className="w-5 h-5" />
-                      {product.stock > 0 ? `Add to Cart - ₹${(product.price * quantity).toFixed(2)}` : 'Out of Stock'}
+                      <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span className="hidden sm:inline">{product.stock > 0 ? `Add to Cart - ₹${(product.price * quantity).toFixed(2)}` : 'Out of Stock'}</span>
+                      <span className="sm:hidden">{product.stock > 0 ? `Add - ₹${(product.price * quantity).toFixed(2)}` : 'Out of Stock'}</span>
                     </button>
                   )}
                 </div>

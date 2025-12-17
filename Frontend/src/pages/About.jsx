@@ -5,30 +5,30 @@ const About = () => {
   return (
     <div>
             {/* About Hero */}
-            <div className="bg-orange-50 py-16 text-center px-4 animate-fadeIn">
-              <h1 className="font-serif text-4xl md:text-5xl text-gray-900 mb-4 animate-fadeInDown">Our Handmade Journey</h1>
-              <p className="text-gray-600 max-w-2xl mx-auto text-lg animate-fadeInUp delay-100">Crafting beautiful handmade decorations with love, tradition, and artistry since 2015.</p>
+            <div className="bg-orange-50 py-12 sm:py-14 md:py-16 text-center px-4 animate-fadeIn">
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-gray-900 mb-3 sm:mb-4 animate-fadeInDown">Our Handmade Journey</h1>
+              <p className="text-gray-600 max-w-2xl mx-auto text-base sm:text-lg animate-fadeInUp delay-100">Crafting beautiful handmade decorations with love, tradition, and artistry since 2015.</p>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 md:py-16">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 md:gap-12 items-center mb-12 sm:mb-16 md:mb-20">
                 <div className="animate-fadeInLeft">
                   <img 
                     src="/images/image1.jpeg" 
                     alt="Handmade Decorations" 
-                    className="rounded-2xl shadow-xl w-full h-[400px] object-cover hover:shadow-2xl transition-shadow duration-500"
+                    className="rounded-2xl shadow-xl w-full h-64 sm:h-80 md:h-[400px] object-cover hover:shadow-2xl transition-shadow duration-500"
                   />
                 </div>
                 <div className="animate-fadeInRight delay-200">
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="w-12 h-1 bg-pink-600 rounded-full"></span>
-                    <span className="text-pink-600 font-bold uppercase tracking-widest text-sm">Our Mission</span>
+                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                    <span className="w-10 sm:w-12 h-1 bg-pink-600 rounded-full"></span>
+                    <span className="text-pink-600 font-bold uppercase tracking-widest text-xs sm:text-sm">Our Mission</span>
                   </div>
-                  <h2 className="font-serif text-3xl text-gray-900 mb-6">Tradition in Every Creation</h2>
-                  <p className="text-gray-600 leading-relaxed mb-6">
+                  <h2 className="font-serif text-2xl sm:text-3xl text-gray-900 mb-4 sm:mb-6">Tradition in Every Creation</h2>
+                  <p className="text-gray-600 leading-relaxed mb-4 sm:mb-6 text-sm sm:text-base">
                     At <strong>Priyanka's Collection</strong>, we believe that every home deserves to be adorned with beauty and tradition. Each piece in our collection is handcrafted with the same care and attention that has been passed down through generations of artisans.
                   </p>
-                  <p className="text-gray-600 leading-relaxed">
+                  <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
                     From vibrant torans that welcome prosperity to elegant bandhanwars that add grace, from aromatic scented candles to thoughtful gift hampers – every item is created with love, using traditional techniques and premium materials to bring warmth and beauty to your sacred spaces.
                   </p>
                 </div>

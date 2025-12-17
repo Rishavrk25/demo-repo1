@@ -22,9 +22,9 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeItem, refresh
         className="absolute inset-0 bg-black/30 backdrop-blur-md animate-fadeIn"
         onClick={onClose}
       ></div>
-      <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-slideInRight">
-        <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-orange-50">
-          <h2 className="font-serif text-xl text-gray-800">Your Basket</h2>
+      <div className="relative w-full sm:max-w-md bg-white h-full shadow-2xl flex flex-col animate-slideInRight">
+        <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-orange-50">
+          <h2 className="font-serif text-lg sm:text-xl text-gray-800">Your Basket</h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-white rounded-full transition-all duration-300 transform hover:rotate-90"

@@ -103,21 +103,21 @@ const Shop = ({
   const shopContent = (
     <>
       {/* HEADER + MAIN CATEGORIES */}
-      <div className="items-center md:flex-row md:justify-between mb-12 animate-fadeIn">
-        <h1 className="font-serif text-4xl text-gray-900 mb-6 md:mb-0">
+      <div className="items-center md:flex-row md:justify-between mb-8 sm:mb-10 md:mb-12 animate-fadeIn">
+        <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl text-gray-900 mb-4 sm:mb-6 md:mb-0 text-center">
           Categories
         </h1><br></br>
 
         {/* MAIN CATEGORY CIRCLES */}
-        <div className="flex flex-wrap justify-center gap-8 w-full">
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-8 w-full">
           {mainCategories.map((mainCat) => (
             <button
               key={mainCat.name}
               onClick={() => setActiveMainCategory(mainCat.name)}
-              className="group flex flex-col items-center gap-3 transition-all duration-300"
+              className="group flex flex-col items-center gap-2 sm:gap-3 transition-all duration-300"
             >
               <div
-                className={`relative w-28 h-28 md:w-30 md:h-30 rounded-full overflow-hidden shadow-lg border-4 transition-all duration-300 transform group-hover:scale-110 
+                className={`relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-30 lg:h-30 rounded-full overflow-hidden shadow-lg border-4 transition-all duration-300 transform group-hover:scale-110 
                   ${
                     activeMainCategory === mainCat.name
                       ? "border-pink-600 scale-110 ring-4 ring-pink-100"
@@ -139,13 +139,13 @@ const Shop = ({
                 {/* Active Indicator Icon Overlay */}
                 {activeMainCategory === mainCat.name && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                    <Check className="w-8 h-8 text-white drop-shadow-lg animate-scaleIn" />
+                    <Check className="w-6 h-6 sm:w-8 sm:h-8 text-white drop-shadow-lg animate-scaleIn" />
                   </div>
                 )}
               </div>
 
               <span
-                className={`font-medium text-sm md:text-base text-center max-w-[140px] leading-tight transition-colors duration-300
+                className={`font-medium text-xs sm:text-sm md:text-base text-center max-w-[100px] sm:max-w-[120px] md:max-w-[140px] leading-tight transition-colors duration-300
                 ${
                   activeMainCategory === mainCat.name
                     ? "text-pink-600 font-bold"

@@ -215,10 +215,10 @@ const Checkout = ({ cart, clearCart }) => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="font-serif text-3xl md:text-4xl text-gray-900 mb-8 text-center animate-fadeInDown">Checkout</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12">
+      <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl text-gray-900 mb-6 sm:mb-8 text-center animate-fadeInDown">Checkout</h1>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         {/* Left Column - Form */}
         <div className="lg:col-span-2 space-y-8 animate-fadeInUp delay-100">
           
