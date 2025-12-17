@@ -74,13 +74,15 @@ const ProductCard = ({ product, onDelete }) => {
       />
       <div className="absolute top-3 left-3 flex gap-2 z-10">
         {product.bestseller && (
-          <span className="bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-fadeIn">
-            Bestseller
+          <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fadeIn">
+            <Icons.Star className="w-3 h-3" fill="currentColor" />
+            BESTSELLER
           </span>
         )}
         {product.newArrival && (
-          <span className="bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-fadeIn">
-            New Arrival
+          <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-violet-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fadeIn">
+            <Icons.Star className="w-3 h-3" fill="currentColor" />
+            NEW
           </span>
         )}
       </div>

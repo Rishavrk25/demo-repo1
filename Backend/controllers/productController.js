@@ -1,5 +1,7 @@
 import { instance } from "../server.js";
 import crypto from "crypto";
+import dotenv from "dotenv";
+dotenv.config();  
 
 export const processPayment = async (req, res) => {
   const options = {
@@ -29,11 +31,9 @@ export const paymentVerification = async (req, res) => {
 
   const isAuthentic = expectedSignature === razorpay_signature;
   if(isAuthentic){
-    return res.redirect(`http://localhost:5173/paymentsuccess?reference=${razorpay_payment_id}`);
+    return res.redirect(`${process.env.FRONTEND_URL}/paymentsuccess?reference=${razorpay_payment_id}`);
   }
   else{
     return res.status(400).json({ success: false, message: "Payment verification failed" });
   }
-
-  res.status(200).json({ success: true });
 };

@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import { googleLogout } from "@react-oauth/google";
+import { API_BASE_URL } from "../config/api.config";
 
 export const UserContext = createContext();
 
@@ -51,7 +52,7 @@ export function UserProvider({ children }) {
     try {
       // Use query parameter instead of path parameter to avoid URL encoding issues
       const response = await fetch(
-        `https://priyankas-collection.onrender.com/users/data?email=${encodeURIComponent(
+        `${API_BASE_URL}/users/data?email=${encodeURIComponent(
           userEmail
         )}`
       );

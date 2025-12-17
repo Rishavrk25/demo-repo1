@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import UserModel from "../models/userModel.js";
 import CartModel from "../models/cartModel.js";
-
+import dotenv from "dotenv";
+dotenv.config();
 const getAuthUser = async (req) => {
   const token = req.headers.authorization?.split(" ")[1];
   if (!token) return null;

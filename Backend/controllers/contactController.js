@@ -1,5 +1,6 @@
 import ContactMessage from "../models/contactMessageModel.js";
-
+import dotenv from "dotenv";
+dotenv.config();
 // Submit a contact message
 export const submitContactMessage = async (req, res) => {
   try {

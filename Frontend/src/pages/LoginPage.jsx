@@ -13,6 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import { UserContext } from "../context/UserContext";
+import { API_BASE_URL } from "../config/api.config";
 
 // Simple implementation of a "Button" component for consistency
 const Button = ({
@@ -166,7 +167,7 @@ export default function LoginPage() {
       const endpoint = isAdminLogin ? "/admin/login" : isLogin ? "/auth/login" : "/auth/signup";
       const payload = isAdminLogin ? { email, password } : isLogin ? { email, password } : { name, email, password };
 
-      const response = await fetch(`https://priyankas-collection.onrender.com${endpoint}`, {
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

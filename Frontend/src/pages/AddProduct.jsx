@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { products } from "../api";
 import Icons from "../data/Icons";
 import AdminLayout from "../components/AdminLayout";
+import { API_BASE_URL } from "../config/api.config";
 
 const AddProduct = () => {
   const navigate = useNavigate();
@@ -118,7 +119,7 @@ const AddProduct = () => {
       );
 
       // Upload images to Cloudinary
-      const uploadResponse = await fetch("https://priyankas-collection.onrender.com/upload/multiple", {
+      const uploadResponse = await fetch(`${API_BASE_URL}/upload/multiple`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

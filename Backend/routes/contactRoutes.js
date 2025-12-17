@@ -7,6 +7,8 @@ import {
 } from "../controllers/contactController.js";
 import jwt from "jsonwebtoken";
 import AdminModel from "../models/adminModel.js";
+import dotenv from 'dotenv';
+dotenv.config();
 
 const router = express.Router();
 

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import Icons from "../data/Icons";
 import AdminLayout from "../components/AdminLayout";
+import { API_BASE_URL } from "../config/api.config";
 
 export default function AdminDashboard() {
   const { user } = useContext(UserContext);
@@ -33,11 +34,11 @@ export default function AdminDashboard() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
         const [ovRes, usRes, orRes, adRes, msgRes] = await Promise.all([
-          fetch("https://priyankas-collection.onrender.com/admin/overview", { headers }),
-          fetch("https://priyankas-collection.onrender.com/admin/users", { headers }),
-          fetch("https://priyankas-collection.onrender.com/admin/orders", { headers }),
-          fetch("https://priyankas-collection.onrender.com/admin/addresses", { headers }),
-          fetch("https://priyankas-collection.onrender.com/contact/all", { headers }),
+          fetch(`${API_BASE_URL}/admin/overview`, { headers }),
+          fetch(`${API_BASE_URL}/admin/users`, { headers }),
+          fetch(`${API_BASE_URL}/admin/orders`, { headers }),
+          fetch(`${API_BASE_URL}/admin/addresses`, { headers }),
+          fetch(`${API_BASE_URL}/contact/all`, { headers }),
         ]);
         const ov = await ovRes.json();
         const us = await usRes.json();
@@ -63,7 +64,7 @@ export default function AdminDashboard() {
 
   const changeRole = async (id, role) => {
     try {
-      const res = await fetch(`https://priyankas-collection.onrender.com/admin/users/${id}/role`, {
+      const res = await fetch(`${API_BASE_URL}/admin/users/${id}/role`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -85,7 +86,7 @@ export default function AdminDashboard() {
   const changeOrderStatus = async (id, status) => {
     try {
       const res = await fetch(
-        `https://priyankas-collection.onrender.com/admin/orders/${id}/status`,
+        `${API_BASE_URL}/admin/orders/${id}/status`,
         {
           method: "PATCH",
           headers: {
@@ -108,7 +109,7 @@ export default function AdminDashboard() {
 
   const deleteAddressAdmin = async (id) => {
     try {
-      const res = await fetch(`https://priyankas-collection.onrender.com/admin/addresses/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/admin/addresses/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -122,7 +123,7 @@ export default function AdminDashboard() {
 
   const makeDefaultAdmin = async (id, userId) => {
     try {
-      const res = await fetch(`https://priyankas-collection.onrender.com/admin/addresses/${id}/default`, {
+      const res = await fetch(`${API_BASE_URL}/admin/addresses/${id}/default`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -187,10 +188,10 @@ export default function AdminDashboard() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const [ovRes, usRes, orRes, adRes] = await Promise.all([
-        fetch("https://priyankas-collection.onrender.com/admin/overview", { headers }),
-        fetch("https://priyankas-collection.onrender.com/admin/users", { headers }),
-        fetch("https://priyankas-collection.onrender.com/admin/orders", { headers }),
-        fetch("https://priyankas-collection.onrender.com/admin/addresses", { headers }),
+        fetch(`${API_BASE_URL}/admin/overview`, { headers }),
+        fetch(`${API_BASE_URL}/admin/users`, { headers }),
+        fetch(`${API_BASE_URL}/admin/orders`, { headers }),
+        fetch(`${API_BASE_URL}/admin/addresses`, { headers }),
       ]);
       const ov = await ovRes.json();
       const us = await usRes.json();
@@ -286,7 +287,7 @@ export default function AdminDashboard() {
                                 if (!window.confirm(`Are you sure you want to delete user ${u.name || u.email}?`)) return;
                                 try {
                                   const token = localStorage.getItem("token");
-                                  await fetch(`https://priyankas-collection.onrender.com/admin/users/${u._id}`, {
+                                  await fetch(`${API_BASE_URL}/admin/users/${u._id}`, {
                                     method: "DELETE",
                                     headers: { Authorization: `Bearer ${token}` },
                                   });
@@ -572,7 +573,7 @@ export default function AdminDashboard() {
                               onChange={async (e) => {
                                 try {
                                   const token = localStorage.getItem("token");
-                                  await fetch(`https://priyankas-collection.onrender.com/contact/${msg._id}/status`, {
+                                  await fetch(`${API_BASE_URL}/contact/${msg._id}/status`, {
                                     method: "PATCH",
                                     headers: {
                                       "Content-Type": "application/json",
@@ -597,7 +598,7 @@ export default function AdminDashboard() {
                                 if (!window.confirm("Delete this message?")) return;
                                 try {
                                   const token = localStorage.getItem("token");
-                                  await fetch(`https://priyankas-collection.onrender.com/contact/${msg._id}`, {
+                                  await fetch(`${API_BASE_URL}/contact/${msg._id}`, {
                                     method: "DELETE",
                                     headers: { Authorization: `Bearer ${token}` },
                                   });

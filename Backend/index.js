@@ -1,6 +1,14 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+
+// Load environment variables FIRST
+dotenv.config();
+
+// Now import database connection (which uses env vars)
+import './models/dbConnection.js';
+
+// Import routes
 import authRouter from './routes/authRouter.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
@@ -11,20 +19,23 @@ import cartRoutes from './routes/cartRoutes.js';
 import productsRouter from './routes/productsRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
-import './models/dbConnection.js';
+
+// Import models
 import AddressModel from './models/addressModel.js';
 import WishlistModel from './models/wishlistModel.js';
 import OrderModel from './models/orderModel.js';
 
-dotenv.config();
-if (!process.env.RAZORPAY_API_KEY || !process.env.RAZORPAY_SECRET_KEY) {
-  dotenv.config({ path: './config/config.env' });
-}
-
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-app.use(cors());
+// CORS configuration
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "https://priyankas-collection-frontend.onrender.com",
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+}));
+
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 

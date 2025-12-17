@@ -1,5 +1,7 @@
 import ProductModel from "../models/productModel.js";
 import { v2 as cloudinary } from "cloudinary";
+import dotenv from "dotenv";
+dotenv.config();
 
 // Configure Cloudinary (ensure these env vars are set)
 cloudinary.config({

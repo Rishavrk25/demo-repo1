@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Star, CheckCircle } from "l
 import { useContext } from "react";
 import { UserContext } from "../context/UserContext";
 import { products as productsApi } from "../api";
+import { API_BASE_URL } from "../config/api.config";
 
 const ProductDetails = ({ onAddToCart, refreshCart, cart = [], setIsCartOpen }) => {
  
@@ -97,7 +98,7 @@ const handleAddToCart = async () => {
   };
 
   try {
-    const res = await fetch("https://priyankas-collection.onrender.com/cart/add", {
+    const res = await fetch(`${API_BASE_URL}/cart/add`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

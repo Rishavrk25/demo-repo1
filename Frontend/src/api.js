@@ -1,7 +1,11 @@
 import axios from "axios";
 
+// Use environment variable for API URL
+// Fallback to production URL if not set
+const API_URL = import.meta.env.VITE_API_URL || "https://priyankas-collection.onrender.com";
+
 export const api = axios.create({
-  baseURL: "https://priyankas-collection.onrender.com",
+  baseURL: API_URL,
 });
 
 export const googleAuth = (code) => api.post(`/auth/google`, { code });

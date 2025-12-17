@@ -3,6 +3,8 @@ import { addProduct, listProducts, deleteProduct, getProductById } from "../cont
 import jwt from "jsonwebtoken";
 import UserModel from "../models/userModel.js";
 import AdminModel from "../models/adminModel.js";
+import dotenv from 'dotenv';
+dotenv.config();
 
 const router = express.Router();
 

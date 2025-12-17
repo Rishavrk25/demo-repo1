@@ -4,6 +4,7 @@ import { api, orders, setAuthToken, addresses } from "../api";
 import { useEffect, useContext } from "react";
 import { UserContext } from "../context/UserContext";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config/api.config";
 
 const Checkout = ({ cart, clearCart }) => {
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ const Checkout = ({ cart, clearCart }) => {
         }
         
         // Fetch current product stock
-        const response = await fetch(`https://priyankas-collection.onrender.com/products/${productId}`);
+        const response = await fetch(`${API_BASE_URL}/products/${productId}`);
         if (!response.ok) {
           alert(`Could not verify stock for: ${item.name}`);
           return;

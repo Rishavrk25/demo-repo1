@@ -102,24 +102,40 @@ const Home = ({ heroIndex, products }) => { // Accept products prop
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-end mb-12 animate-fadeIn">
                   <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-orange-500 to-pink-600 text-white text-xs font-bold mb-3 shadow-lg animate-pulse">
+                      <Icons.Star className="w-3 h-3" fill="currentColor" />
+                      BESTSELLER
+                    </div>
                     <h2 className="font-serif text-3xl md:text-4xl text-gray-900 mb-2">Customer Favorites</h2>
-                    <p className="text-gray-500">Most loved handcrafted designs</p>
+                    <p className="text-gray-600">Most loved handcrafted designs</p>
                   </div>
-                  <button onClick={() => navigate('/shop')} className="hidden md:flex items-center gap-2 text-pink-600 font-medium hover:text-pink-700 transition-all hover:translate-x-1">
+                  <button 
+                    onClick={() => navigate('/shop')} 
+                    className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-pink-600 text-white font-medium rounded-xl shadow-lg shadow-orange-300/50 hover:shadow-xl hover:shadow-orange-400/50 transition-all duration-300 transform hover:scale-105"
+                  >
                     View All <Icons.ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {bestsellers && bestsellers.map((product, i) => (
-                    <div key={product.id} className="animate-fadeInUp" style={{ animationDelay: `${i * 100}ms` }}>
+                    <div 
+                      key={product.id} 
+                      className="animate-fadeInUp transform hover:-translate-y-2 transition-all duration-300" 
+                      style={{ animationDelay: `${i * 100}ms` }}
+                    >
                       <ProductCard product={product} />
                     </div>
                   ))}
                 </div>
 
                 <div className="mt-10 text-center md:hidden">
-                  <button onClick={() => navigate('/shop')} className="px-6 py-3 border border-pink-200 text-pink-600 rounded-lg font-medium">View All Products</button>
+                  <button 
+                    onClick={() => navigate('/shop')} 
+                    className="px-8 py-3 bg-gradient-to-r from-orange-500 to-pink-600 text-white rounded-xl font-medium shadow-lg"
+                  >
+                    View All Favorites
+                  </button>
                 </div>
               </div>
             </section>

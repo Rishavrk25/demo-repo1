@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import Icons from "../data/Icons";
 import axios from 'axios';
+import { API_BASE_URL } from "../config/api.config";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -32,7 +33,7 @@ const Contact = () => {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       const response = await axios.post(
-        'https://priyankas-collection.onrender.com/contact/submit',
+        `${API_BASE_URL}/contact/submit`,
         formData,
         { headers }
       );
