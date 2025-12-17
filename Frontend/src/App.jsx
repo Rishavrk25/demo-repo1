@@ -199,11 +199,6 @@ export default function App() {
 
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
 
-  // Smooth scroll to top on view change
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [view]);
-
   // Carousel Logic
   useEffect(() => {
     const timer = setInterval(() => {
