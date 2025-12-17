@@ -4,6 +4,7 @@ import authRouter from "./routes/authRouter.js";
 import "./models/dbConnection.js";
 import dotenv from 'dotenv';
 import Razorpay from 'razorpay';
+const app = express();
 
 app.use(cors());
 app.use(express.json());
@@ -18,7 +19,6 @@ export const instance = new Razorpay({
 dotenv.config();
 
 
-const app = express();
 app.use(express.json());
 app.use(
   cors({
