@@ -1,5 +1,5 @@
 import express from 'express';
-import { getKey, paymentVerification, processPayment } from '../controller/productController.js';
+import { getKey, paymentVerification, processPayment } from '../controllers/productController.js';
 
 const router = express.Router();  
 
