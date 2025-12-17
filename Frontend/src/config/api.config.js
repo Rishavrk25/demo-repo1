@@ -1,6 +1,7 @@
 // Centralized API configuration
 // This file exports the API base URL from environment variables
-
+import dotenv from "dotenv";
+dotenv.config();
 export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://priyankas-collection.onrender.com";
 
 // Helper function to construct full API URLs

@@ -1,4 +1,6 @@
 import axios from "axios";
+import dotenv from "dotenv";
+dotenv.config();
 
 // Use environment variable for API URL
 // Fallback to production URL if not set
