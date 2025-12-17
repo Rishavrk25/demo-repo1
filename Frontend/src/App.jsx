@@ -26,6 +26,8 @@ import { cart as cartApi, setAuthToken, products as productsApi } from "./api"; 
 // --- Main App Component ---
 
 export default function App() {
+
+  
   const [view, setView] = useState("home"); // 'home', 'shop', 'about', 'contact', 'checkout'
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);

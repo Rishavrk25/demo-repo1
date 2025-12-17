@@ -36,8 +36,8 @@ const Navbar = ({
 
   // Debug logging
   if (isLoggedIn) {
-    console.log("Navbar - User:", user);
-    console.log("Navbar - Picture:", user?.picture);
+    // console.log("Navbar - User:", user);
+    // console.log("Navbar - Picture:", user?.picture);
   }
 
   const isActive = (path) => location.pathname === path;
