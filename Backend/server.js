@@ -10,30 +10,31 @@ import adminRouter from "./routes/adminRoutes.js";
 import uploadRouter from "./routes/uploadRoutes.js";
 import contactRouter from "./routes/contactRoutes.js";
 import productRouter from "./routes/productRoutes.js";
-import "./models/dbConnection.js";
 import dotenv from 'dotenv';
 import Razorpay from 'razorpay';
+
+// Load environment variables first
+dotenv.config();
+
+// Import database connection after env vars are loaded
+import "./models/dbConnection.js";
+
 const app = express();
 
-app.use(cors());
-app.use(express.json());
-
-
-dotenv.config({ path: 'backend/config/config.env' });
-
+// Razorpay instance
 export const instance = new Razorpay({
   key_id: process.env.RAZORPAY_API_KEY,
   key_secret: process.env.RAZORPAY_SECRET_KEY,
 });
-dotenv.config();
 
-
+// Middleware
 app.use(express.json());
 app.use(
   cors({
-    origin: "https://priyankas-collection-frontend.onrender.com",
+    origin: process.env.FRONTEND_URL || "https://priyankas-collection-frontend.onrender.com",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
   })
 );
 
